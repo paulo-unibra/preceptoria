@@ -46,6 +46,16 @@ export default await Env.create(new URL('../', import.meta.url), {
   ADMIN_EMAIL: Env.schema.string.optional(),
   ADMIN_PASSWORD: Env.schema.string.optional(),
 
+  WHATSAPP_ATTENDANCE_TEST_ENABLED: Env.schema.boolean.optional(),
+  WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID: Env.schema.number.optional(),
+  WHATSAPP_TEST_RECIPIENT: Env.schema.string.optional(),
+  WHATSAPP_PHONE_NUMBER_ID: Env.schema.string.optional(),
+  WHATSAPP_ACCESS_TOKEN: Env.schema.string.optional(),
+  WHATSAPP_APP_SECRET: Env.schema.string.optional(),
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: Env.schema.string.optional(),
+  WHATSAPP_ATTENDANCE_TEMPLATE: Env.schema.string.optional(),
+  WHATSAPP_ATTENDANCE_TEMPLATE_LANGUAGE: Env.schema.string.optional(),
+
   /*
   |----------------------------------------------------------
   | Variables for configuring the limiter package

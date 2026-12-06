@@ -37,6 +37,33 @@ Veja `.env.example`. Em produção use `DB_CONNECTION=pg` (+ `DB_HOST`, `DB_PORT
 `DB_PASSWORD`, `DB_DATABASE`) e `LIMITER_STORE=database`. Sem `ADMIN_PASSWORD`, o seeder gera uma
 senha aleatória para o administrador inicial e a exibe **uma única vez**.
 
+### WhatsApp de teste para presença
+
+Para ativar o teste, aplique a migration com `node ace migration:run`, configure as variáveis no
+servidor e reinicie a API:
+
+- `WHATSAPP_ATTENDANCE_TEST_ENABLED=true`
+- `WHATSAPP_PHONE_NUMBER_ID` com o ID do remetente de teste no painel da Meta
+- `WHATSAPP_TEST_RECIPIENT` com o único destinatário verificado, incluindo o código do país
+- `WHATSAPP_ACCESS_TOKEN` com o token de acesso da Meta, mantido nos segredos da API
+- `WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID` com o ID da turma de teste, obrigatório em produção
+
+No painel da Meta, confirme o destinatário de teste. O servidor envia apenas para o número
+configurado. O padrão é o modelo `hello_world` em `en_US`. Para testar o texto de
+presença, configure `WHATSAPP_ATTENDANCE_TEMPLATE` e `WHATSAPP_ATTENDANCE_TEMPLATE_LANGUAGE`
+com um modelo aprovado sem parâmetros. Nenhum dado do estudante é incluído na mensagem.
+
+A entrada em **Presente** enfileira um máximo de um aviso por aluno e data. A fila é gravada na
+mesma transação da chamada e o envio acontece em segundo plano. A tabela
+`attendance_whatsapp_tests` registra o resultado da API da Meta. `accepted` indica aceite da
+requisição pela Meta. O webhook registra o resultado em `delivery_status`, incluindo `failed`,
+`delivered` e `read`, e guarda o código de falha em `delivery_error_code`.
+
+Para receber os status, configure `WHATSAPP_APP_SECRET` com o Segredo do aplicativo da Meta e gere
+um valor próprio para `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. Na Meta, informe a URL pública HTTPS
+`https://preceptoria.bibliafoco.com.br/webhooks/whatsapp`, use o mesmo token de verificação e assine
+o campo `messages` da conta do WhatsApp Business. Os dois segredos ficam no ambiente da API.
+
 ## Perfis e acesso (RF-01, RNF02)
 
 | Perfil | Pode |
