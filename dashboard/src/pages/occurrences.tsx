@@ -70,8 +70,8 @@ export default function Occurrences() {
       <Card className="glass gap-0 overflow-hidden p-0">
         <div className="p-6 pb-0">
           <PanelHeading
-            title="Registros acadêmicos"
-            description="RAs ativos, com a polaridade definida pela API."
+            title="FOs"
+            description="Consulte os FOs positivos e negativos do período."
             action={
               <div className="flex flex-wrap gap-3">
                 <select
@@ -80,7 +80,7 @@ export default function Occurrences() {
                   value={polarity}
                   onChange={(event) => update("polarity", event.target.value)}
                 >
-                  <option value="">Todos os RAs</option>
+                  <option value="">Todos os FOs</option>
                   <option value="positive">Positivos</option>
                   <option value="negative">Negativos</option>
                 </select>
@@ -88,7 +88,7 @@ export default function Occurrences() {
                   <Search className="absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    aria-label="Buscar na descrição das ocorrências"
+                    aria-label="Buscar na descrição dos FOs"
                     placeholder="Buscar descrição…"
                     value={search}
                     onChange={(event) => {
@@ -136,7 +136,7 @@ export default function Occurrences() {
                         `Estudante #${item.student_id}`}
                     </p>
                     <p className="mt-1.5 truncate text-[11px] text-muted-foreground">
-                      RA {String(item.ra_code).padStart(2, "0")} ·{" "}
+                      FO {String(item.ra_code).padStart(2, "0")} ·{" "}
                       {item.description}
                     </p>
                   </TableCell>
@@ -176,7 +176,7 @@ export default function Occurrences() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={`Ver RA ${item.id} de ${item.student?.full_name || "estudante"}`}
+                      aria-label={`Ver FO ${item.id} de ${item.student?.full_name || "estudante"}`}
                       onClick={() => setSelected(item)}
                     >
                       <ArrowUpRight className="size-4 text-primary" />
@@ -204,7 +204,7 @@ export default function Occurrences() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              RA {String(selected?.ra_code ?? "").padStart(2, "0")} ·{" "}
+              FO {String(selected?.ra_code ?? "").padStart(2, "0")} ·{" "}
               {selected?.student?.full_name}
             </DialogTitle>
             <DialogDescription>

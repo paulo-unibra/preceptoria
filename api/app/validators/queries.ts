@@ -22,7 +22,7 @@ export const dayReportQueryValidator = vine.compile(
 
 export const rankingQueryValidator = vine.compile(
   vine.object({
-    kind: vine.enum(['weekly', 'biweekly'] as const).optional(),
+    kind: vine.enum(['annual', 'weekly', 'biweekly'] as const).optional(),
     end: isoDate().optional(),
     classroom_id: vine.number().positive().optional(),
   })

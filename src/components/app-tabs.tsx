@@ -28,7 +28,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="ocorrencias">
-        <NativeTabs.Trigger.Label>RAs</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>FOs</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="flag.fill" md="flag" />
       </NativeTabs.Trigger>
 

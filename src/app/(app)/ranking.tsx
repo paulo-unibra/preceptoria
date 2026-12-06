@@ -5,26 +5,27 @@ import { ThemedText } from '@/components/themed-text';
 import { Badge, Card, Empty, ErrorView, Loading, Screen, Segmented, SectionTitle } from '@/components/ui/kit';
 import { WorkSelector } from '@/components/work-selector';
 import { Spacing } from '@/constants/theme';
-import { useAsync } from '@/hooks/use-async';
-import { api } from '@/lib/api';
+import { useClassroomRanking } from '@/features/ranking/use-classroom-ranking';
 import { formatDate } from '@/lib/format';
 import type { RankingResponse } from '@/lib/types';
 import { useWork } from '@/lib/work-context';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
-/** RF-03 — ranking semanal/quinzenal: destaques, critérios transparentes, valoriza o progresso. */
+/** RF-03 — destaques do ano letivo e dos períodos recentes, com critérios transparentes. */
 export default function RankingScreen() {
-  const { classroomId } = useWork();
-  const [kind, setKind] = useState<'weekly' | 'biweekly'>('weekly');
+  const { classroom, classroomId } = useWork();
+  const [kind, setKind] = useState<RankingResponse['kind']>('annual');
 
-  const ranking = useAsync(() => api<RankingResponse>('/ranking', { query: { kind, classroom_id: classroomId } }), [kind, classroomId], { enabled: !!classroomId });
+  const ranking = useClassroomRanking(classroom, kind);
   const r = ranking.data;
 
   return (
-    <Screen edges={['bottom']} refreshing={ranking.refreshing} onRefresh={ranking.reload}>
+    <Screen edges={['bottom']} refreshing={ranking.refreshing} onRefresh={classroomId ? ranking.reload : undefined}>
       <WorkSelector showDate={false} />
-      <Segmented value={kind} onChange={setKind} options={[{ value: 'weekly', label: 'Semanal' }, { value: 'biweekly', label: 'Quinzenal' }]} />
+      {classroomId ? (
+        <Segmented value={kind} onChange={setKind} options={[{ value: 'annual', label: 'Geral' }, { value: 'weekly', label: 'Semanal' }, { value: 'biweekly', label: 'Quinzenal' }]} />
+      ) : null}
 
       {ranking.loading ? (
         <Loading />
@@ -33,7 +34,9 @@ export default function RankingScreen() {
       ) : r ? (
         <>
           <ThemedText type="caption" themeColor="textSecondary">
-            Período: {formatDate(r.period.from)} a {formatDate(r.period.to)}
+            {r.kind === 'annual'
+              ? `Acumulado do ano letivo · ${r.period.from.slice(0, 4)}`
+              : `${formatDate(r.period.from)} a ${formatDate(r.period.to)}`}
           </ThemedText>
 
           {!r.data.length ? (
@@ -49,7 +52,7 @@ export default function RankingScreen() {
                   <ThemedText type="heading">{e.score.toLocaleString('pt-BR')}</ThemedText>
                 </View>
                 <View style={styles.badges}>
-                  <Badge label={`${e.breakdown.positive_ras} RA(s) positivo(s)`} tone="positive" />
+                  <Badge label={`${e.breakdown.positive_ras} ${e.breakdown.positive_ras === 1 ? 'FO positivo' : 'FOs positivos'}`} tone="positive" />
                   <Badge label={`Presença ${pct(e.breakdown.attendance_rate)}`} />
                   <Badge label={`Fardamento ${pct(e.breakdown.uniform_rate)}`} />
                   {e.breakdown.progress > 0 ? <Badge label={`Progresso +${e.breakdown.progress}`} tone="info" /> : null}
@@ -60,11 +63,13 @@ export default function RankingScreen() {
 
           <SectionTitle>Como a nota é calculada</SectionTitle>
           <Card>
-            <ThemedText type="small">• Cada RA positivo: {r.criteria.weights.positive_ra} pt</ThemedText>
-            <ThemedText type="small">• Cada RA negativo: {r.criteria.weights.negative_ra} pt</ThemedText>
+            <ThemedText type="small">• Cada FO positivo: {r.criteria.weights.positive_ra} pt</ThemedText>
+            <ThemedText type="small">• Cada FO negativo: {r.criteria.weights.negative_ra} pt</ThemedText>
             <ThemedText type="small">• Presença: até {r.criteria.weights.attendance_rate} pt (proporcional)</ThemedText>
             <ThemedText type="small">• Fardamento e calçado adequados: até {r.criteria.weights.uniform_rate} pt</ThemedText>
-            <ThemedText type="small">• Progresso em relação ao período anterior: {r.criteria.weights.progress} pt por unidade</ThemedText>
+            {r.kind !== 'annual' ? (
+              <ThemedText type="small">• Progresso em relação ao período anterior: {r.criteria.weights.progress} pt por unidade</ThemedText>
+            ) : null}
             <ThemedText type="caption" themeColor="textSecondary">
               Aparecem apenas os {r.criteria.top_n} maiores destaques. Estudantes que não se destacaram não são listados.
             </ThemedText>

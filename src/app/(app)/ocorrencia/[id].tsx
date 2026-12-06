@@ -14,7 +14,7 @@ import type { AuditLog, Occurrence, Paginated, Warning } from '@/lib/types';
 
 const FIELD_LABELS: Record<string, string> = {
   description: 'Descrição',
-  ra_code: 'Código RA',
+  ra_code: 'Código FO',
   polarity: 'Polaridade',
   occurred_on: 'Data do acontecimento',
   context: 'Contexto',

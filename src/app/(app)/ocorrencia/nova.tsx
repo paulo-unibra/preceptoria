@@ -28,7 +28,7 @@ import type {
 } from "@/lib/types";
 import { useWork } from "@/lib/work-context";
 
-/** RF-08 — novo RA: estudante, código (positivo/negativo), data, descrição objetiva e contexto. */
+/** RF-08 — novo FO: estudante, código (positivo/negativo), data, descrição objetiva e contexto. */
 export default function NewOccurrenceScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ studentId?: string }>();
@@ -196,7 +196,7 @@ export default function NewOccurrenceScreen() {
         </>
       )}
 
-      <SectionTitle>2. Código do RA</SectionTitle>
+      <SectionTitle>2. Código do FO</SectionTitle>
       {codes.loading ? (
         <Loading />
       ) : codes.error ? (
@@ -255,7 +255,7 @@ export default function NewOccurrenceScreen() {
               }
             >
               <ThemedText type="smallBold">
-                RA {formatRaCode(selectedCode.code)} ·{" "}
+                FO {formatRaCode(selectedCode.code)} ·{" "}
                 {selectedCode.polarity === "positive" ? "Positivo" : "Negativo"}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">

@@ -181,7 +181,7 @@ export interface RankingEntry {
 }
 
 export interface RankingResponse {
-  kind: 'weekly' | 'biweekly';
+  kind: 'annual' | 'weekly' | 'biweekly';
   period: { from: string; to: string };
   criteria: {
     top_n: number;

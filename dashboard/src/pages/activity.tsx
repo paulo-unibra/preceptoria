@@ -35,7 +35,7 @@ const entities = new Map([
   ["attendances", "Frequência"],
   ["attendance_sessions", "Chamada"],
   ["uniform_checks", "Fardamento"],
-  ["occurrences", "Registro acadêmico (RA)"],
+  ["occurrences", "FO"],
   ["notifications", "Notificação"],
   ["referrals", "Encaminhamento"],
   ["classrooms", "Turma"],
@@ -43,7 +43,7 @@ const entities = new Map([
   ["guardians", "Responsável"],
   ["student_imports", "Importação de fichas"],
   ["student_nfc_cards", "Cartão NFC"],
-  ["ra_codes", "Código RA"],
+  ["ra_codes", "Código FO"],
   ["settings", "Configuração"],
 ]);
 
@@ -53,7 +53,7 @@ const fields = new Map([
   ["lesson_day_id", "ID do diário"],
   ["date", "Data do registro"],
   ["observed_on", "Data da observação"],
-  ["occurred_on", "Data da ocorrência"],
+  ["occurred_on", "Data do fato"],
   ["kind", "Categoria"],
   ["title", "Título"],
   ["description", "Descrição"],

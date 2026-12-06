@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
+import { DateTime } from 'luxon'
+import Occurrence from '#models/occurrence'
 import { API, makeClassroom, makeStudent, makeUser, seedRaCodes, today } from '#tests/helpers'
 
 async function setup() {
@@ -87,7 +89,7 @@ test.group('Ranking (RF-03)', (group) => {
     assert,
   }) => {
     const { classroom, preceptor, star } = await setup()
-    const tenDaysAgo = (await import('luxon')).DateTime.now().minus({ days: 10 }).toISODate()!
+    const tenDaysAgo = DateTime.now().minus({ days: 10 }).toISODate()!
     await client
       .post(`${API}/occurrences`)
       .loginAs(preceptor)
@@ -100,6 +102,54 @@ test.group('Ranking (RF-03)', (group) => {
       .loginAs(preceptor)
     assert.lengthOf(weekly.body().data, 0)
     assert.lengthOf(biweekly.body().data, 1)
+  })
+
+  test('ranking geral acumula o ano letivo da turma independentemente da data consultada', async ({
+    client,
+    assert,
+  }) => {
+    const { classroom, preceptor, star } = await setup()
+    const other = await makeClassroom('Outra turma')
+    const records = [
+      { date: '2026-01-01', classroomId: classroom.id, status: 'active' },
+      { date: '2026-12-31', classroomId: classroom.id, status: 'active' },
+      { date: '2025-12-31', classroomId: classroom.id, status: 'active' },
+      { date: '2027-01-01', classroomId: classroom.id, status: 'active' },
+      { date: '2026-06-01', classroomId: other.id, status: 'active' },
+      { date: '2026-06-02', classroomId: classroom.id, status: 'cancelled' },
+    ] as const
+    await Occurrence.createMany(
+      records.map(({ date, classroomId, status }) => ({
+        studentId: star.id,
+        classroomId,
+        occurredOn: DateTime.fromISO(date),
+        raCode: 1,
+        source: 'app' as const,
+        description: 'Registro para ranking geral',
+        status,
+      }))
+    )
+
+    const url = `${API}/ranking?kind=annual&classroom_id=${classroom.id}`
+    const res = await client.get(url).loginAs(preceptor)
+    res.assertStatus(200)
+    const body = res.body()
+    assert.deepEqual(body.period, { from: '2026-01-01', to: '2026-12-31' })
+    assert.isNull(body.previous_period)
+    assert.lengthOf(body.data, 1)
+    assert.equal(body.data[0].breakdown.positive_ras, 2)
+    assert.equal(body.data[0].breakdown.progress, 0)
+    assert.equal(body.data[0].score, 2 * body.criteria.weights.positive_ra)
+
+    const withEnd = await client.get(`${url}&end=2026-02-01`).loginAs(preceptor)
+    withEnd.assertStatus(200)
+    assert.deepEqual(withEnd.body(), body)
+    const withoutClassroom = await client.get(`${API}/ranking?kind=annual`).loginAs(preceptor)
+    withoutClassroom.assertStatus(422)
+    const forbidden = await client
+      .get(`${API}/ranking?kind=annual&classroom_id=${other.id}`)
+      .loginAs(preceptor)
+    forbidden.assertStatus(403)
   })
 
   test('administrador configura pesos e quantidade de destaques', async ({ client, assert }) => {

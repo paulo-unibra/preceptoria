@@ -23,7 +23,7 @@ import { useWork } from "@/lib/work-context";
 
 type Filter = "all" | "positive" | "negative" | "review";
 
-/** RF-08 + RF-12 — ocorrências e RAs, com filtros por turma e tipo. */
+/** RF-08 + RF-12 — FOs com filtros por turma e tipo. */
 export default function OccurrencesScreen() {
   const router = useRouter();
   const canWrite = useCanWrite();
@@ -50,10 +50,10 @@ export default function OccurrencesScreen() {
   return (
     <Screen refreshing={list.refreshing} onRefresh={list.reload}>
       <View style={styles.titleRow}>
-        <ThemedText type="heading">Registros (RAs)</ThemedText>
+        <ThemedText type="heading">FOs</ThemedText>
         {canWrite ? (
           <Button
-            label="Novo RA"
+            label="Novo FO"
             small
             onPress={() => router.push("/ocorrencia/nova")}
           />
@@ -93,7 +93,7 @@ export default function OccurrencesScreen() {
             <Pressable
               key={o.id}
               accessibilityRole="button"
-              accessibilityLabel={`RA ${o.ra_code} de ${o.student?.full_name}`}
+              accessibilityLabel={`FO ${o.ra_code} de ${o.student?.full_name}`}
               onPress={() => router.push(`/ocorrencia/${o.id}`)}
             >
               <Card

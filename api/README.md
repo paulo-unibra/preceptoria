@@ -17,7 +17,7 @@ cd api
 npm install
 cp .env.example .env            # e gere a chave:  node ace generate:key
 node ace migration:run
-node ace db:seed                # admin, códigos RA 01–21 e (em dev) dados de demonstração
+node ace db:seed                # admin, códigos FO 01–21 e (em dev) dados de demonstração
 npm run dev                     # http://localhost:3333
 ```
 
@@ -68,9 +68,9 @@ o campo `messages` da conta do WhatsApp Business. Os dois segredos ficam no ambi
 
 | Perfil | Pode |
 |---|---|
-| **preceptor** | Lançar frequência, checklist, aulas, RAs, notificações, observações e encaminhamentos **nas turmas vinculadas a ele**; consultar histórico e gerar relatórios dessas turmas |
+| **preceptor** | Lançar frequência, checklist, aulas, FOs, notificações, observações e encaminhamentos **nas turmas vinculadas a ele**; consultar histórico e gerar relatórios dessas turmas |
 | **coordenacao** | Somente consulta nas turmas sob sua gestão; acompanhar/atualizar encaminhamentos; revisar duplicidades; auditoria e relatórios |
-| **admin** | Tudo: usuários, vínculos usuário↔turma, turmas, estudantes, responsáveis, fotos, tabela de RAs, configurações (ranking e privacidade) e correções |
+| **admin** | Tudo: usuários, vínculos usuário↔turma, turmas, estudantes, responsáveis, fotos, tabela de FOs, configurações (ranking e privacidade) e correções |
 
 O vínculo usuário↔turma é feito em `PUT /users/:id/classrooms`. Quem não está vinculado recebe `403`.
 
@@ -88,13 +88,13 @@ Autenticação por `Authorization: Bearer <token>` (exceto o login).
 | Frequência | `GET attendances/roster?classroom_id&date` · `PUT attendances/bulk` · `GET attendances?…` |
 | Checklist | `GET uniform-checks/roster` · `PUT uniform-checks/bulk` · `GET uniform-checks` |
 | Aulas | `PUT lesson-days` (cria/atualiza o dia e os tempos) · `GET lesson-days` · `GET lesson-days/:id` |
-| RAs / ocorrências | `GET ra-codes` · `GET/POST occurrences` · `GET/PATCH occurrences/:id` · `POST occurrences/:id/cancel` · `POST occurrences/:id/review-duplicate` · `POST occurrences/:id/resolve-divergence` (admin) |
+| FOs / ocorrências | `GET ra-codes` · `GET/POST occurrences` · `GET/PATCH occurrences/:id` · `POST occurrences/:id/cancel` · `POST occurrences/:id/review-duplicate` · `POST occurrences/:id/resolve-divergence` (admin) |
 | Notificações | `GET/POST notifications` · `GET/PATCH notifications/:id` · `POST notifications/:id/cancel` |
 | Observações | `GET/POST observations` · `PATCH observations/:id` · `POST observations/:id/cancel` |
 | Encaminhamentos | `GET/POST referrals` · `GET/PATCH referrals/:id` · `POST referrals/:id/cancel` |
 | Histórico individual | `GET students/:id/history?from&to&types=&include_cancelled=` |
 | Relatórios | `GET reports/students/:id` · `GET reports/classrooms/:id` — JSON, ou PDF com `?format=pdf` |
-| Ranking | `GET ranking?kind=weekly\|biweekly&end=&classroom_id=` · `GET ranking/criteria` |
+| Ranking | `GET ranking?kind=annual&classroom_id=` acumula o ano letivo da turma · `GET ranking?kind=weekly\|biweekly&end=&classroom_id=` consulta janelas com comparação de progresso · `GET ranking/criteria` |
 | Auditoria | `GET audit-logs?entity=&entity_id=&classroom_id=` (admin/coordenação) |
 | Configurações (admin) | `GET settings` · `PUT settings/ranking` · `PUT settings/privacy` · `PATCH ra-codes/:code` |
 
@@ -117,9 +117,9 @@ O servidor usa MCP Streamable HTTP em `/mcp` na mesma API. Os lançamentos são 
 | Ferramentas | Uso |
 |---|---|
 | `listar_turmas`, `buscar_estudantes` | Identificar a turma e o estudante no cadastro existente |
-| `consultar_registros_do_dia`, `consultar_historico`, `listar_codigos_ra` | Consultar frequência/checklist, histórico paginado por período e catálogo de RAs |
+| `consultar_registros_do_dia`, `consultar_historico`, `listar_codigos_ra` | Consultar frequência/checklist, histórico paginado por período e catálogo de FOs |
 | `salvar_frequencia`, `salvar_fardamento` | Cadastrar ou corrigir os registros informados, em lote por turma/data |
-| `cadastrar_ra`, `editar_ra`, `cadastrar_observacao`, `editar_observacao` | Gravar e corrigir registros individuais; criação de RA usa o catálogo oficial |
+| `cadastrar_ra`, `editar_ra`, `cadastrar_observacao`, `editar_observacao` | Gravar e corrigir registros individuais; criação de FO usa o catálogo oficial |
 | `consultar_diario_turma`, `salvar_aulas` | Consultar por período e cadastrar ou corrigir o diário de aulas por turma e data |
 | `cadastrar_acontecimento_turma`, `editar_acontecimento_turma` | Gravar e corrigir atividades, interrupções e ocorrências institucionais da turma |
 
@@ -127,7 +127,7 @@ O servidor usa MCP Streamable HTTP em `/mcp` na mesma API. Os lançamentos são 
 
 O diário usa as mesmas aulas registradas na API. Cada período confirmado pode receber disciplina, professor, conteúdo, andamento e observações. Ao corrigir, campos omitidos são preservados. Para criar o diário, informe a quantidade de aulas prevista, se confirmada na fonte. Não complete horários, disciplinas ou conteúdo que o relatório não informa.
 
-Use acontecimentos da turma para registrar, por exemplo, recuperações sem horário identificado, parada pedagógica, ponto facultativo e gincana. Ocorrências institucionais são consultáveis pelo autor, pela coordenação da turma e por administradores. Relatos institucionais não entram na ficha disciplinar do estudante. Para os relatos individuais confirmados, use as ferramentas de observação ou RA, conforme o caso.
+Use acontecimentos da turma para registrar, por exemplo, recuperações sem horário identificado, parada pedagógica, ponto facultativo e gincana. Ocorrências institucionais são consultáveis pelo autor, pela coordenação da turma e por administradores. Relatos institucionais não entram na ficha disciplinar do estudante. Para os relatos individuais confirmados, use as ferramentas de observação ou FO, conforme o caso.
 
 > Exemplo: “Compare o registro de aulas deste PDF com o diário da turma. Mostre as aulas com horários confirmados e os acontecimentos sem horário; aponte campos indefinidos e divergências antes de salvar.”
 
@@ -138,8 +138,8 @@ Pode-se anexar um relatório em uma conversa no workspace institucional autoriza
 > Exemplo: “Compare as presenças e faltas datadas deste relatório com o que já está cadastrado para a turma. Liste os lançamentos novos, as divergências e as linhas que precisam de conferência. Aguarde minha confirmação para salvar.”
 
 - “Não discriminado” e “sem chamada” ficam sem lançamento. Saída antecipada e atividade externa não viram falta; quando pertinente, registre em observação. Só lance frequência com o horário de início da chamada verificado. Totais históricos sem datas individuais ficam como referência no relatório; não distribua o total em datas inventadas.
-- Confira identidade, ano letivo, horários e divergências na fonte. Não transforme suspeitas ou códigos sugeridos em RAs formais. Registre como observação somente o fato verificado e necessário, sem detalhes pessoais ou de saúde dispensáveis.
-- Ao revisar PDFs que cobrem os mesmos dias, consulte o histórico e não repita RAs/observações. A API sinaliza possíveis RAs duplicados. Frequência e checklist atualizam os registros dos alunos informados para o mesmo dia; ao corrigir, preserve o horário da turma e os campos que não precisam mudar.
+- Confira identidade, ano letivo, horários e divergências na fonte. Não transforme suspeitas ou códigos sugeridos em FOs formais. Registre como observação somente o fato verificado e necessário, sem detalhes pessoais ou de saúde dispensáveis.
+- Ao revisar PDFs que cobrem os mesmos dias, consulte o histórico e não repita FOs/observações. A API sinaliza possíveis FOs duplicados. Frequência e checklist atualizam os registros dos alunos informados para o mesmo dia; ao corrigir, preserve o horário da turma e os campos que não precisam mudar.
 
 ## Cartões NFC
 
@@ -186,12 +186,12 @@ O proxy de produção deve aceitar o multipart de 20 MB e permitir o tempo de pr
 
 | Regra | Implementação |
 |---|---|
-| RN01 / RN02 / CA01 — RA 01–09 positivo, 10–21 negativo; **09 nunca negativo** | `app/support/ra.ts` + hook `beforeSave` em `app/models/occurrence.ts`. O cliente **não** envia polaridade: o servidor deriva do código |
+| RN01 / RN02 / CA01 — FO 01–09 positivo, 10–21 negativo; **09 nunca negativo** | `app/support/ra.ts` + hook `beforeSave` em `app/models/occurrence.ts`. O cliente **não** envia polaridade: o servidor deriva do código |
 | RN03 / CA02 — registro antigo divergente: preserva o original e sinaliza | `source = 'legacy'` mantém a polaridade gravada e marca `polarity_divergent`; aparece em `occurrences?needs_review=true`; o admin resolve em `resolve-divergence` (valor anterior fica na auditoria) |
 | RN04 — data do fato ≠ data de cadastro | `occurred_on` (data do acontecimento) × `created_at` |
 | RN05 / RNF04 / CA03 / CA05 — totais e detalhes coerentes | `app/services/history_service.ts`: **uma só busca** de registros por escopo/período/filtros; totais e detalhes (JSON e PDF) saem dessa mesma coleção |
 | RN06 / CA04 — notificação vinculada não cria outra ocorrência | `notifications.occurrence_id` é só referência; contagens separadas |
-| RN07 — faltas, notificações e RAs contados separadamente | `totals.attendance`, `totals.notifications`, `totals.occurrences` |
+| RN07 — faltas, notificações e FOs contados separadamente | `totals.attendance`, `totals.notifications`, `totals.occurrences` |
 | RN08 — duplicidade sinalizada, sem exclusão automática | `possible_duplicate_of_id` + `review-duplicate`; nada é apagado |
 | CA06 / RNF03 — rastreabilidade | `AuditedModel` (hooks) grava `created_by`/`updated_by` e um `audit_logs` com valor anterior, novo valor, autor e data em **toda** criação/alteração |
 | RF-07 — "Não identificado" | Aula marcada assim **não aceita** conteúdo/andamento (evita inventar dado) e pode ter motivo; aparece à parte nos relatórios |
@@ -206,7 +206,7 @@ O proxy de produção deve aceitar o multipart de 20 MB e permitir o tempo de pr
 | DP02 | Faltas por dia ou por aula? | **Por dia** (um registro por estudante/data). Frequência por aula exigiria ligar `attendances` a `lessons` |
 | DP03 | Notificações só registradas ou enviadas? | **Só registradas**; `guardian_informed` indica que a família foi avisada fora do sistema. Não há envio |
 | DP04 | Quem corrige e como cancela? | Corrige/cancela **quem criou** (se ainda tem acesso à turma) **ou o admin**. Coordenação é somente leitura. Cancelamento **lógico**, com motivo obrigatório; nada é apagado |
-| DP05 | Descrição oficial dos códigos RA | **Não presumida**: `ra_codes.description` fica `null` até o admin informar. Só a polaridade (faixa) é fixa |
+| DP05 | Descrição oficial dos códigos FO | **Não presumida**: `ra_codes.description` fica `null` até o admin informar. Só a polaridade (faixa) é fixa |
 | DP06 | Perfis e turmas | Três perfis acima; acesso por vínculo usuário↔turma. **Estudantes e responsáveis não têm acesso** |
 | DP07 | Importação de registros anteriores | Fichas cadastrais SGGE/Sicap podem ser importadas pelo dashboard. Importação de ocorrências antigas continua pendente; o modelo suporta `source = 'legacy'` |
 | DP08 | Metas de desempenho/disponibilidade/recuperação | **A definir.** Backup implementado (abaixo); sem metas numéricas |

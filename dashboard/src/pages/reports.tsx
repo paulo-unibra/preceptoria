@@ -63,7 +63,7 @@ function ReportCard({
         {classroom.shift ? ` · ${classroom.shift}` : ""}
       </p>
       <p className="mt-5 text-sm leading-6 text-muted-foreground">
-        Frequência, fardamento, aulas, registros acadêmicos e encaminhamentos
+        Frequência, fardamento, aulas, FOs e encaminhamentos
         consolidados.
       </p>
       <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">

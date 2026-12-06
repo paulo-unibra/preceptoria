@@ -55,7 +55,7 @@ export default function StudentScreen() {
 
   const student = useAsync(() => api<{ student: Student }>(`/students/${id}`).then((r) => r.student), [id]);
   const history = useAsync(() => api<StudentHistory>(`/students/${id}/history`, { query: range }), [id, range], { reloadOnFocus: true });
-  // Todos os RAs do estudante, independentemente do período escolhido no histórico.
+  // Todos os FOs do estudante, independentemente do período escolhido no histórico.
   const allRecords = useAsync(() => api<StudentHistory>(`/students/${id}/history`), [id], { reloadOnFocus: true });
 
   if (student.loading) return <Screen edges={['bottom']}><Loading /></Screen>;
@@ -70,7 +70,7 @@ export default function StudentScreen() {
     const body = (
       <Card tone={toneOf(item) === 'neutral' ? undefined : (toneOf(item) as any)} style={item.status === 'cancelled' ? styles.cancelled : undefined}>
         <View style={styles.itemHead}>
-          <ThemedText type="smallBold">{item.type === 'occurrence' ? `RA ${formatRaCode(item.data.ra_code)}` : item.label}</ThemedText>
+          <ThemedText type="smallBold">{item.type === 'occurrence' ? `FO ${formatRaCode(item.data.ra_code)}` : item.label}</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">{formatDate(item.date)}</ThemedText>
         </View>
         <ThemedText type="small">{describe(item)}</ThemedText>
@@ -141,9 +141,9 @@ export default function StudentScreen() {
         <ThemedText type="small" themeColor="textSecondary">Nenhum responsável cadastrado.</ThemedText>
       )}
 
-      {canWrite ? <Button label="Novo registro (RA) para este estudante" onPress={() => router.push({ pathname: '/ocorrencia/nova', params: { studentId: String(s.id) } })} /> : null}
+      {canWrite ? <Button label="Novo FO para este estudante" onPress={() => router.push({ pathname: '/ocorrencia/nova', params: { studentId: String(s.id) } })} /> : null}
 
-      <SectionTitle>Registros de RA</SectionTitle>
+      <SectionTitle>FOs do estudante</SectionTitle>
       {allRecords.loading ? (
         <Loading />
       ) : allRecords.error ? (
@@ -151,11 +151,11 @@ export default function StudentScreen() {
       ) : (
         <>
           <View style={styles.tiles}>
-            <StatTile label="Total de RAs" value={raTotals?.total ?? 0} />
-            <StatTile label="RAs positivos" value={raTotals?.positive ?? 0} tone="positive" />
-            <StatTile label="RAs negativos" value={raTotals?.negative ?? 0} tone={raTotals?.negative ? 'negative' : 'neutral'} />
+            <StatTile label="Total de FOs" value={raTotals?.total ?? 0} />
+            <StatTile label="FOs positivos" value={raTotals?.positive ?? 0} tone="positive" />
+            <StatTile label="FOs negativos" value={raTotals?.negative ?? 0} tone={raTotals?.negative ? 'negative' : 'neutral'} />
           </View>
-          {ras.length ? ras.map(renderItem) : <ThemedText type="small" themeColor="textSecondary">Nenhum RA registrado para este estudante.</ThemedText>}
+          {ras.length ? ras.map(renderItem) : <ThemedText type="small" themeColor="textSecondary">Nenhum FO registrado para este estudante.</ThemedText>}
         </>
       )}
 
@@ -172,7 +172,7 @@ export default function StudentScreen() {
         <ErrorView error={history.error} onRetry={history.reload} />
       ) : t ? (
         <>
-          {/* RN07: faltas, notificações e RAs têm contagens separadas */}
+          {/* RN07: faltas, notificações e FOs têm contagens separadas */}
           <View style={styles.tiles}>
             <StatTile label="Faltas" value={t.attendance.absent} tone={t.attendance.absent ? 'negative' : 'neutral'} />
             <StatTile label="Atrasos" value={t.attendance.late} tone={t.attendance.late ? 'warning' : 'neutral'} />

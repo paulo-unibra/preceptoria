@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useCanWrite } from "@/components/domain";
 import { ThemedText } from "@/components/themed-text";
@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/kit";
 import { WorkSelector } from "@/components/work-selector";
 import { Spacing } from "@/constants/theme";
+import { RankingOverview } from "@/features/ranking/ranking-overview";
+import { useClassroomRanking } from "@/features/ranking/use-classroom-ranking";
 import { useAsync } from "@/hooks/use-async";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -26,23 +28,22 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const canWrite = useCanWrite();
-  const { classroom, classroomId, date } = useWork();
+  const { classroom, classroomId } = useWork();
+  const ranking = useClassroomRanking(classroom);
 
-  // Resumo do dia da turma: mesma fonte dos relatórios (totais e detalhes coerentes).
   const summary = useAsync(
-    () =>
-      api<ClassroomReport>(`/reports/classrooms/${classroomId}`, {
-        query: { from: date, to: date },
-      }),
-    [classroomId, date],
+    () => api<ClassroomReport>(`/reports/classrooms/${classroomId}`),
+    [classroomId],
     { enabled: !!classroomId, reloadOnFocus: true },
   );
 
-  const t = summary.data?.totals;
-  const total = classroom?.students_count ?? summary.data?.students.length ?? 0;
+  const t = summary.data?.classroom.id === classroomId ? summary.data.totals : null;
 
   return (
-    <Screen refreshing={summary.refreshing} onRefresh={summary.reload}>
+    <Screen
+      refreshing={summary.refreshing || ranking.refreshing}
+      onRefresh={classroomId ? () => void Promise.all([summary.reload(), ranking.reload()]) : undefined}
+    >
       <View style={styles.header}>
         <Image
           source={require("@/assets/images/splash-icon.png")}
@@ -60,15 +61,16 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <WorkSelector />
+      <WorkSelector showDate={false} />
 
-      {summary.loading ? (
+      {classroomId ? <SectionTitle>Resumo da turma</SectionTitle> : null}
+
+      {!classroomId ? null : summary.loading ? (
         <Loading />
       ) : summary.error ? (
         <ErrorView error={summary.error} onRetry={summary.reload} />
       ) : t ? (
         <>
-          <SectionTitle>Resumo do dia</SectionTitle>
           <View style={styles.tiles}>
             <StatTile
               label="Faltas"
@@ -81,12 +83,12 @@ export default function HomeScreen() {
               tone={t.attendance.late ? "warning" : "neutral"}
             />
             <StatTile
-              label="RAs positivos"
+              label="FOs positivos"
               value={t.occurrences.positive}
               tone="positive"
             />
             <StatTile
-              label="RAs negativos"
+              label="FOs negativos"
               value={t.occurrences.negative}
               tone={t.occurrences.negative ? "negative" : "neutral"}
             />
@@ -98,32 +100,9 @@ export default function HomeScreen() {
             />
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir o painel completo dos registros do dia"
-            onPress={() => router.push("/dashboard-dia")}
-          >
-            <Card
-              tone={
-                t.attendance.records >= total && total > 0
-                  ? "positive"
-                  : "neutral"
-              }
-            >
-              <View style={styles.cardHead}>
-                <ThemedText type="smallBold">Registros do dia</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  Ver painel ›
-                </ThemedText>
-              </View>
-              <ThemedText type="small" themeColor="textSecondary">
-                {t.attendance.records} de {total} estudantes registrados
-                {t.uniform.records
-                  ? ` · checklist de fardamento: ${t.uniform.records}`
-                  : " · checklist de fardamento ainda não feito"}
-              </ThemedText>
-            </Card>
-          </Pressable>
+          <ThemedText type="small" themeColor="textSecondary">
+            Registros de frequência: {t.attendance.records} · Checklists de fardamento: {t.uniform.records}
+          </ThemedText>
 
           {t.occurrences.needs_review > 0 ? (
             <Card tone="warning">
@@ -131,11 +110,11 @@ export default function HomeScreen() {
                 Registros para conferência: {t.occurrences.needs_review}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Há RAs com divergência ou possível duplicidade. Nada foi apagado
+                Há FOs com divergência ou possível duplicidade. Nada foi apagado
                 ou alterado automaticamente.
               </ThemedText>
               <Button
-                label="Ver na aba RAs"
+                label="Ver na aba FOs"
                 variant="secondary"
                 small
                 onPress={() => router.push("/ocorrencias")}
@@ -143,6 +122,16 @@ export default function HomeScreen() {
             </Card>
           ) : null}
         </>
+      ) : null}
+
+      {classroomId ? (
+        <RankingOverview
+          ranking={ranking.data}
+          error={ranking.error}
+          loading={ranking.loading}
+          onRetry={ranking.reload}
+          onOpenRanking={() => router.push("/ranking")}
+        />
       ) : null}
 
       <SectionTitle>Atalhos</SectionTitle>
@@ -155,18 +144,20 @@ export default function HomeScreen() {
           variant="secondary"
           onPress={() => router.push("/lista-estudantes")}
         />
+        {classroomId ? (
+          <Button
+            label="Registros do dia"
+            variant="secondary"
+            onPress={() => router.push("/dashboard-dia")}
+          />
+        ) : null}
         {canWrite ? (
           <Button
-            label="Registro Acadêmico (RA)"
+            label="Novo FO"
             variant="secondary"
             onPress={() => router.push("/ocorrencia/nova")}
           />
         ) : null}
-        <Button
-          label="Ranking da turma"
-          variant="secondary"
-          onPress={() => router.push("/ranking")}
-        />
       </View>
     </Screen>
   );
@@ -178,9 +169,4 @@ const styles = StyleSheet.create({
   logo: { width: 56, height: 52 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.two },
   actions: { gap: Spacing.two },
-  cardHead: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
 });

@@ -19,10 +19,10 @@ export function useIsStaff() {
   return user?.role === 'admin' || user?.role === 'coordenacao';
 }
 
-/** RF-08 — a interface diferencia claramente RAs positivos (verde) e negativos (vermelho). */
+/** RF-08 — a interface diferencia claramente FOs positivos (verde) e negativos (vermelho). */
 export function RaBadge({ code, polarity }: { code: number; polarity: 'positive' | 'negative' }) {
   const tone = polarity === 'positive' ? 'positive' : 'negative';
-  return <Badge label={`RA ${formatRaCode(code)} · ${polarity === 'positive' ? 'Positivo' : 'Negativo'}`} tone={tone} />;
+  return <Badge label={`FO ${formatRaCode(code)} · ${polarity === 'positive' ? 'Positivo' : 'Negativo'}`} tone={tone} />;
 }
 
 /** Sinalizações de conferência: divergência (RN03), duplicidade (RN08) e cancelamento. */
@@ -81,7 +81,7 @@ function RaLegendPanel({ title, tone, items, selected, onSelect }: { title: stri
                   key={c.code}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={`RA ${formatRaCode(c.code)}: ${c.description ?? 'sem descrição'}`}
+                  accessibilityLabel={`FO ${formatRaCode(c.code)}: ${c.description ?? 'sem descrição'}`}
                   onPress={() => onSelect(c.code)}
                   style={[styles.legendItem, active && { backgroundColor: soft(color, '30') }]}>
                   <ThemedText type="smallBold" style={[styles.legendCode, { color }]}>
@@ -100,12 +100,12 @@ function RaLegendPanel({ title, tone, items, selected, onSelect }: { title: stri
   );
 }
 
-/** Legenda dos códigos de RA (nome de cada código), em dois painéis: positivo e negativo. Tocar num item seleciona o código. */
+/** Legenda dos códigos de FO (nome de cada código), em dois painéis: positivo e negativo. Tocar num item seleciona o código. */
 export function RaLegend({ codes, selected, onSelect }: { codes: RaCode[]; selected: number | null; onSelect: (code: number) => void }) {
   return (
     <View style={styles.legend}>
-      <RaLegendPanel title="RA — POSITIVO" tone="positive" items={codes.filter((c) => c.polarity === 'positive')} selected={selected} onSelect={onSelect} />
-      <RaLegendPanel title="RA — NEGATIVO" tone="negative" items={codes.filter((c) => c.polarity === 'negative')} selected={selected} onSelect={onSelect} />
+      <RaLegendPanel title="FO — POSITIVO" tone="positive" items={codes.filter((c) => c.polarity === 'positive')} selected={selected} onSelect={onSelect} />
+      <RaLegendPanel title="FO — NEGATIVO" tone="negative" items={codes.filter((c) => c.polarity === 'negative')} selected={selected} onSelect={onSelect} />
     </View>
   );
 }

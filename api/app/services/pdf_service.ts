@@ -36,10 +36,10 @@ export function totalsLines(t: Totals): [string, number][] {
     ['Checklists de fardamento/calçado', t.uniform.records],
     ['Fardamento inadequado', t.uniform.uniform_inadequate],
     ['Calçado inadequado', t.uniform.footwear_inadequate],
-    ['RAs (total)', t.occurrences.total],
-    ['RAs positivos', t.occurrences.positive],
-    ['RAs negativos', t.occurrences.negative],
-    ['RAs para conferência', t.occurrences.needs_review],
+    ['FOs (total)', t.occurrences.total],
+    ['FOs positivos', t.occurrences.positive],
+    ['FOs negativos', t.occurrences.negative],
+    ['FOs para conferência', t.occurrences.needs_review],
     ['Notificações', t.notifications.total],
     ['Encaminhamentos', t.referrals.total],
     ['Observações', t.observations.total],
@@ -54,9 +54,9 @@ export function itemDescription(item: TimelineItem): string {
     case 'uniform_check':
       return `Fardamento: ${CHECKLIST_LABELS[d.uniform_status]}; Calçado: ${CHECKLIST_LABELS[d.footwear_status]}${d.note ? ` - ${d.note}` : ''}`
     case 'occurrence':
-      return `RA ${String(d.ra_code).padStart(2, '0')} (${POLARITY_LABELS[d.polarity]})${d.polarity_divergent ? ' [CONFERIR]' : ''}: ${d.description}${item.status === 'cancelled' ? ' [CANCELADO]' : ''}`
+      return `FO ${String(d.ra_code).padStart(2, '0')} (${POLARITY_LABELS[d.polarity]})${d.polarity_divergent ? ' [CONFERIR]' : ''}: ${d.description}${item.status === 'cancelled' ? ' [CANCELADO]' : ''}`
     case 'notification':
-      return `Notificação: ${d.reason}${d.occurrence_id ? ` (vinculada ao RA #${d.occurrence_id})` : ''}${item.status === 'cancelled' ? ' [CANCELADA]' : ''}`
+      return `Notificação: ${d.reason}${d.occurrence_id ? ` (vinculada ao FO #${d.occurrence_id})` : ''}${item.status === 'cancelled' ? ' [CANCELADA]' : ''}`
     case 'referral':
       return `Encaminhamento à ${REFERRED_TO_LABELS[d.referred_to] ?? d.referred_to} (${REFERRAL_STATUS_LABELS[d.status] ?? d.status}): ${d.reason}`
     case 'observation':
@@ -241,7 +241,7 @@ const weekday = (iso: string) => {
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
 
 export default class PdfService {
-  /** Registros do dia da turma: frequência, fardamento, aulas, RAs, eventos e visão por estudante. */
+  /** Registros do dia da turma: frequência, fardamento, aulas, FOs, eventos e visão por estudante. */
   static async dayReport(r: DayReport): Promise<Buffer> {
     const w = new Writer(
       `Registros do dia - ${r.classroom.name}`,
@@ -382,8 +382,8 @@ export default class PdfService {
       }
     }
 
-    // ---- RAs
-    w.section('Registros acadêmicos (RA)')
+    // ---- FOs
+    w.section('FOs')
     w.bar([
       { label: 'Positivos', value: t.occurrences.positive, color: BRAND.positive },
       { label: 'Negativos', value: t.occurrences.negative, color: BRAND.negative },
@@ -394,12 +394,12 @@ export default class PdfService {
     const ras = ofType('occurrence').sort((a, b) =>
       String(a.data.student_id).localeCompare(String(b.data.student_id))
     )
-    if (!ras.length) w.line('Nenhum RA neste dia.', { color: BRAND.textSecondary })
+    if (!ras.length) w.line('Nenhum FO neste dia.', { color: BRAND.textSecondary })
     for (const o of ras) {
       const code = Number(o.data.ra_code)
       const cname = r.ra_codes[code]
       w.line(
-        `RA ${String(code).padStart(2, '0')}${cname ? ` - ${cname}` : ''} (${POLARITY_LABELS[o.data.polarity]})  -  ${who(o.data.student_id)}${o.data.polarity_divergent ? ' [CONFERIR]' : ''}`,
+        `FO ${String(code).padStart(2, '0')}${cname ? ` - ${cname}` : ''} (${POLARITY_LABELS[o.data.polarity]})  -  ${who(o.data.student_id)}${o.data.polarity_divergent ? ' [CONFERIR]' : ''}`,
         { bold: true, color: o.data.polarity === 'positive' ? BRAND.positive : BRAND.negative }
       )
       w.line(`   ${o.data.description}`)
@@ -425,7 +425,7 @@ export default class PdfService {
 
     // ---- Por estudante
     w.section(`Por estudante (${r.students.length})`)
-    w.line('Estudante  |  Frequência  |  Fardamento  |  RAs +  |  RAs -', {
+    w.line('Estudante  |  Frequência  |  Fardamento  |  FOs +  |  FOs -', {
       bold: true,
       color: BRAND.blue,
     })
@@ -476,7 +476,7 @@ export default class PdfService {
     w.totals(r.totals)
 
     w.section(`Por estudante (${r.students.length})`)
-    w.line('Estudante  |  Faltas  |  Atrasos  |  RAs +  |  RAs -  |  Notificações', {
+    w.line('Estudante  |  Faltas  |  Atrasos  |  FOs +  |  FOs -  |  Notificações', {
       bold: true,
       color: BRAND.blue,
     })

@@ -43,7 +43,7 @@ const html = `<!doctype html>
 <ul>
   <li>nome, matrícula, data de nascimento, turma e observações de acompanhamento;</li>
   <li>foto (opcional);</li>
-  <li>registros escolares: frequência, horário de chegada, justificativas de falta, fardamento e calçado, aulas, registros acadêmicos (RA), notificações, encaminhamentos e observações.</li>
+  <li>registros escolares: frequência, horário de chegada, justificativas de falta, fardamento e calçado, aulas, registros de acompanhamento (FOs), notificações, encaminhamentos e observações.</li>
 </ul>
 <p><strong>Responsáveis:</strong> nome, grau de parentesco e telefone.</p>
 <p>O aplicativo <strong>não</strong> coleta localização, contatos do aparelho, microfone, câmera, identificadores de publicidade nem dados de uso para análise.</p>
@@ -120,7 +120,7 @@ const deletionHtml = `<!doctype html>
   <li><strong>Conta de profissional:</strong> nome, e-mail, senha (armazenada apenas como hash), perfil e vínculos com turmas.</li>
   <li><strong>Dados de estudante</strong> (a pedido do responsável legal ou da Secretaria): nome, matrícula, data de nascimento, foto e observações de acompanhamento.</li>
   <li><strong>Dados de responsáveis:</strong> nome, parentesco e telefone.</li>
-  <li><strong>Registros escolares associados:</strong> frequência, atrasos, fardamento, aulas, registros acadêmicos (RA), notificações, encaminhamentos e observações.</li>
+  <li><strong>Registros escolares associados:</strong> frequência, atrasos, fardamento, aulas, registros de acompanhamento (FOs), notificações, encaminhamentos e observações.</li>
 </ul>
 
 <h2>Dados que podem ser mantidos</h2>

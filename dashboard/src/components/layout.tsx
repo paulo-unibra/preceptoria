@@ -35,9 +35,9 @@ import { ErrorState, Loading, PageSkeleton } from "@/components/feedback";
 import { DateFilterInput } from "@/components/date-filter-input";
 
 const navigation = [
-  { path: "/", label: "Visão geral", icon: LayoutDashboard, description: "Indicadores de frequência, registros acadêmicos e acompanhamento das turmas." },
+  { path: "/", label: "Visão geral", icon: LayoutDashboard, description: "Indicadores de frequência, FOs e acompanhamento das turmas." },
   { path: "/estudantes", label: "Estudantes", icon: Users, description: "Consulte as fichas e o histórico dos estudantes." },
-  { path: "/ocorrencias", label: "Ocorrências", icon: ClipboardList, description: "Acompanhe os registros acadêmicos do período." },
+  { path: "/ocorrencias", label: "FOs", icon: ClipboardList, description: "Acompanhe os FOs do período." },
   { path: "/ranking", label: "Destaques", icon: Trophy, description: "Veja os destaques das turmas no período." },
   { path: "/relatorios", label: "Relatórios", icon: FileChartColumn, description: "Consulte e exporte os indicadores consolidados das turmas." },
   { path: "/atividade", label: "Atividade", icon: Activity, description: "Confira quem gravou ou alterou os registros e o que mudou." },

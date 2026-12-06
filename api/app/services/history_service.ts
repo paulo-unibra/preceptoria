@@ -138,8 +138,8 @@ export function emptyTotals(): Totals {
 }
 
 /**
- * RN07: faltas (frequência), notificações e RAs são contados separadamente.
- * RN06: a notificação vinculada a uma ocorrência continua sendo só notificação (não soma em RAs).
+ * RN07: faltas (frequência), notificações e FOs são contados separadamente.
+ * RN06: a notificação vinculada a uma ocorrência continua sendo só notificação (não soma em FOs).
  * Registros cancelados não entram nos totais; aparecem em `cancelled`.
  */
 export function summarize(records: Records): Totals {
@@ -233,7 +233,7 @@ export function timeline(records: Records): TimelineItem[] {
       'occurrence',
       o,
       o.occurredOn,
-      `RA ${String(o.raCode).padStart(2, '0')} (${o.polarity === 'positive' ? 'positivo' : 'negativo'})`
+      `FO ${String(o.raCode).padStart(2, '0')} (${o.polarity === 'positive' ? 'positivo' : 'negativo'})`
     )
   }
   for (const n of records.notifications) push('notification', n, n.notifiedOn, 'Notificação')

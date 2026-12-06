@@ -10,7 +10,7 @@ import { useWork } from '@/lib/work-context';
  * Passo 2 do fluxo diário (PDF, seção 4): "Selecionar a turma e a data do acompanhamento".
  */
 export function WorkSelector({ showDate = true }: { showDate?: boolean }) {
-  const { classrooms, classroomId, setClassroomId, loadingClassrooms, classroomsError, reloadClassrooms, date, shiftDate, isToday } = useWork();
+  const { classrooms, classroomId, setClassroomId, loadingClassrooms, classroomsError, reloadClassrooms } = useWork();
 
   if (loadingClassrooms && !classrooms.length) return <Loading label="Carregando turmas…" />;
   if (classroomsError) return <ErrorView error={classroomsError} onRetry={reloadClassrooms} />;
@@ -29,22 +29,28 @@ export function WorkSelector({ showDate = true }: { showDate?: boolean }) {
           <Chip key={c.id} label={`${c.name}`} selected={c.id === classroomId} onPress={() => setClassroomId(c.id)} />
         ))}
       </ChipRow>
-      {showDate ? (
-        <View style={styles.dateRow}>
-          <Button label="‹" variant="secondary" small onPress={() => shiftDate(-1)} style={styles.arrow} />
-          <View style={styles.dateText} accessible accessibilityLabel={`Data do acompanhamento: ${formatDayLong(date)}`}>
-            <ThemedText type="smallBold" style={styles.center}>
-              {formatDayLong(date)}
-            </ThemedText>
-            {isToday ? (
-              <ThemedText type="caption" themeColor="textSecondary">
-                hoje
-              </ThemedText>
-            ) : null}
-          </View>
-          <Button label="›" variant="secondary" small onPress={() => shiftDate(1)} disabled={date >= todayISO()} style={styles.arrow} />
-        </View>
-      ) : null}
+      {showDate ? <WorkDateSelector /> : null}
+    </View>
+  );
+}
+
+export function WorkDateSelector() {
+  const { date, shiftDate, isToday } = useWork();
+
+  return (
+    <View style={styles.dateRow}>
+      <Button label="‹" variant="secondary" small onPress={() => shiftDate(-1)} style={styles.arrow} />
+      <View style={styles.dateText} accessible accessibilityLabel={`Data do acompanhamento: ${formatDayLong(date)}`}>
+        <ThemedText type="smallBold" style={styles.center}>
+          {formatDayLong(date)}
+        </ThemedText>
+        {isToday ? (
+          <ThemedText type="caption" themeColor="textSecondary">
+            hoje
+          </ThemedText>
+        ) : null}
+      </View>
+      <Button label="›" variant="secondary" small onPress={() => shiftDate(1)} disabled={date >= todayISO()} style={styles.arrow} />
     </View>
   );
 }

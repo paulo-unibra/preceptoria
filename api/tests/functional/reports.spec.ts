@@ -114,6 +114,7 @@ test.group('Histórico e relatórios (CA03, CA04, CA05, RN05, RN06, RN07)', (gro
       items.map((i: any) => i.type),
       ['observation', 'occurrence', 'attendance']
     )
+    assert.equal(items[1].label, 'FO 03 (positivo)')
     assert.deepEqual(
       items.map((i: any) => i.date),
       [...items.map((i: any) => i.date)].sort().reverse()
@@ -316,6 +317,7 @@ test.group('Histórico e relatórios (CA03, CA04, CA05, RN05, RN06, RN07)', (gro
       assert.include(text, `${br(item.date)}  -  ${itemDescription(item)}`)
     assert.notInclude(text, 'Fora do período consultado')
     assert.include(text, 'Ana Beatriz')
+    assert.include(text, 'FO 03 (Positivo)')
   })
 
   test('relatório da turma: totais = soma dos estudantes e aulas "Não identificado" aparecem à parte (RN05, RF-10)', async ({
@@ -379,7 +381,7 @@ test.group('Histórico e relatórios (CA03, CA04, CA05, RN05, RN06, RN07)', (gro
     assert.include(text, 'Não identificado (Substituindo colega)')
   })
 
-  test('relatório do dia: reúne frequência, fardamento, aulas e RAs em JSON e PDF', async ({
+  test('relatório do dia: reúne frequência, fardamento, aulas e FOs em JSON e PDF', async ({
     client,
     assert,
   }) => {
@@ -470,6 +472,7 @@ test.group('Histórico e relatórios (CA03, CA04, CA05, RN05, RN06, RN07)', (gro
       'Consulta médica',
       'Frações',
       'Prof. Carlos',
+      'FO 13',
       'Fato do código 13',
     ])
       assert.include(text, expected)

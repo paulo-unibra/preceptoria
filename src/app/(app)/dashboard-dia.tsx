@@ -179,7 +179,7 @@ export default function DayDashboardScreen() {
                 ) : null}
               </Card>
 
-              {!anything ? <Empty title="Nenhum registro neste dia" message="Faça a chamada, o checklist ou lance um RA para ver o painel." /> : null}
+              {!anything ? <Empty title="Nenhum registro neste dia" message="Faça a chamada, o checklist ou lance um FO para ver o painel." /> : null}
 
               {/* ------------------------------------------------ Frequência */}
               <SectionTitle>Frequência</SectionTitle>
@@ -368,8 +368,8 @@ export default function DayDashboardScreen() {
                 </ThemedText>
               )}
 
-              {/* ------------------------------------------------ RAs */}
-              <SectionTitle>Registros acadêmicos (RA)</SectionTitle>
+              {/* ------------------------------------------------ FOs */}
+              <SectionTitle>FOs</SectionTitle>
               <View style={styles.tiles}>
                 <StatTile label="Total" value={t.occurrences.total} />
                 <StatTile label="Positivos" value={t.occurrences.positive} tone="positive" />
@@ -378,7 +378,7 @@ export default function DayDashboardScreen() {
               {t.occurrences.total ? (
                 <Card>
                   <StackedBar
-                    label="RAs positivos e negativos"
+                    label="FOs positivos e negativos"
                     segments={[
                       { label: 'Positivos', value: t.occurrences.positive, color: theme.success },
                       { label: 'Negativos', value: t.occurrences.negative, color: theme.danger },
@@ -396,7 +396,7 @@ export default function DayDashboardScreen() {
                       <Card tone={tone}>
                         <View style={styles.between}>
                           <ThemedText type="smallBold">{d.name(o.data.student_id)}</ThemedText>
-                          <Badge label={`RA ${formatRaCode(o.data.ra_code)}${cname ? ` · ${cname}` : ''}`} tone={tone} />
+                          <Badge label={`FO ${formatRaCode(o.data.ra_code)}${cname ? ` · ${cname}` : ''}`} tone={tone} />
                         </View>
                         <ThemedText type="small">{o.data.description}</ThemedText>
                         {o.data.polarity_divergent ? <Badge label="Divergência: conferir" tone="warning" /> : null}
@@ -406,7 +406,7 @@ export default function DayDashboardScreen() {
                 })
               ) : (
                 <ThemedText type="small" themeColor="textSecondary">
-                  Nenhum RA neste dia.
+                  Nenhum FO neste dia.
                 </ThemedText>
               )}
 
@@ -461,8 +461,8 @@ export default function DayDashboardScreen() {
                             tone={u.data.uniform_status === 'inadequate' || u.data.footwear_status === 'inadequate' ? 'warning' : 'positive'}
                           />
                         ) : null}
-                        {totals.occurrences.positive ? <Badge label={`RA+ ${totals.occurrences.positive}`} tone="positive" /> : null}
-                        {totals.occurrences.negative ? <Badge label={`RA− ${totals.occurrences.negative}`} tone="negative" /> : null}
+                        {totals.occurrences.positive ? <Badge label={`FO+ ${totals.occurrences.positive}`} tone="positive" /> : null}
+                        {totals.occurrences.negative ? <Badge label={`FO− ${totals.occurrences.negative}`} tone="negative" /> : null}
                       </View>
                     </Card>
                   </Pressable>

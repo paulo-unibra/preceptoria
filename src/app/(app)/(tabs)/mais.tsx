@@ -28,7 +28,7 @@ export default function MoreScreen() {
       </Card>
 
       <SectionTitle>Indicadores</SectionTitle>
-      <Button label="Ranking semanal e quinzenal" variant="secondary" onPress={() => router.push('/ranking')} />
+      <Button label="Ranking da turma" variant="secondary" onPress={() => router.push('/ranking')} />
 
       <SectionTitle>Conta</SectionTitle>
       <Button label="Sair" variant="danger" onPress={() => signOut()} />

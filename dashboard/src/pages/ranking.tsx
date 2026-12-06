@@ -116,7 +116,7 @@ export default function Ranking() {
               <TableRow>
                 <TableHead className="pl-6">Posição</TableHead>
                 <TableHead>Estudante</TableHead>
-                <TableHead>RAs + / −</TableHead>
+                <TableHead>FOs + / −</TableHead>
                 <TableHead>Frequência</TableHead>
                 <TableHead>Fardamento</TableHead>
                 <TableHead className="pr-6 text-right">Pontos</TableHead>
@@ -167,8 +167,8 @@ export default function Ranking() {
               className="bg-white/80 px-3 py-2 font-normal text-muted-foreground"
             >
               {{
-                positive_ra: "RA positivo",
-                negative_ra: "RA negativo",
+                positive_ra: "FO positivo",
+                negative_ra: "FO negativo",
                 attendance_rate: "Frequência",
                 uniform_rate: "Fardamento",
                 progress: "Progresso",

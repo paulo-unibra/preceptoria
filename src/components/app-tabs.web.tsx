@@ -22,7 +22,7 @@ export default function AppTabs() {
             <TabButton>Rotina</TabButton>
           </TabTrigger>
           <TabTrigger name="ocorrencias" href="/ocorrencias" asChild>
-            <TabButton>RAs</TabButton>
+            <TabButton>FOs</TabButton>
           </TabTrigger>
           <TabTrigger name="estudantes" href="/estudantes" asChild>
             <TabButton>Enturmação</TabButton>

@@ -26,8 +26,8 @@ Inicie a API conforme [`../api/README.md`](../api/README.md). As contas de demon
 ## Funcionalidades
 
 - Login, restauração de sessão, logout e tratamento de token expirado.
-- Visão geral com estudantes ativos, frequência, RAs, encaminhamentos e indicadores por turma.
-- Gráfico diário de presenças e faltas e distribuição de RAs positivos/negativos.
+- Visão geral com estudantes ativos, frequência, FOs, encaminhamentos e indicadores por turma.
+- Gráfico diário de presenças e faltas e distribuição de FOs positivos/negativos.
 - Estudantes com busca, paginação, ficha, responsáveis permitidos pelo perfil e histórico individual.
 - Ocorrências com busca por descrição, polaridade, datas, turma e detalhes.
 - Destaques semanais, pontuação e pesos retornados pela API.

@@ -57,7 +57,7 @@ Senha `Preceptoria@2026` para todos:
 
 ## O que o app faz (por perfil)
 
-Fluxo diário do PDF: **entrar → turma e data → frequência e fardamento → aulas → RAs**.
+Fluxo diário do PDF: **entrar → turma e data → frequência e fardamento → aulas → FOs**.
 
 | Tela | Requisitos | Preceptor | Coordenação | Admin |
 |---|---|---|---|---|
@@ -66,18 +66,18 @@ Fluxo diário do PDF: **entrar → turma e data → frequência e fardamento →
 | Rotina → Frequência | RF-05 | lança | consulta | lança |
 | Rotina → Fardamento e calçado | RF-02 | lança | consulta | lança |
 | Rotina → Aulas, com "Não identificado" | RF-06, RF-07 | lança | consulta | lança |
-| RAs (lista, filtros, novo, detalhe, cancelar) | RF-08, RF-12 | lança | consulta | lança |
-| Detalhe do RA → histórico de alterações | CA06 | — | ✔ | ✔ |
+| FOs (lista, filtros, novo, detalhe, cancelar) | RF-08, RF-12 | lança | consulta | lança |
+| Detalhe do FO → histórico de alterações | CA06 | — | ✔ | ✔ |
 | Enturmação e ficha (foto, responsáveis, histórico) | RF-04, RF-09 | ✔ | ✔ | ✔ |
 | Ranking semanal/quinzenal | RF-03 | ✔ | ✔ | ✔ |
 
-Cadastro de usuários, turmas, estudantes e a tabela de códigos RA é feito pela API (administração).
+Cadastro de usuários, turmas, estudantes e a tabela de códigos FO é feito pela API (administração).
 Ainda **não** há telas no app para: encaminhamentos (RF-11), exportar PDF, gráficos e administração.
 
 ## Preceptoria no ChatGPT
 
 O MCP usa a mesma base do app e do dashboard. Permite consultar e corrigir frequência e fardamento,
-registrar RAs e observações, e consultar a ficha de acompanhamento por período. Veja o
+registrar FOs e observações, e consultar a ficha de acompanhamento por período. Veja o
 [guia de ativação e uso com relatórios](api/README.md#preceptoria-no-chatgpt-mcp).
 
 ## Cartão NFC e presença por aproximação
@@ -99,7 +99,7 @@ Antes de distribuir, valide em **aparelhos físicos Android e iPhone**: gravar c
 
 Paleta extraída da logo da Secretaria (`assets/images/logo.jpeg`): azul-marinho `#141B47`, azul-céu
 `#549CCC`, verde `#2F9A55`, marrom `#6C4A3C`. Definida em `src/constants/theme.ts` (tema claro e escuro) e
-espelhada na API para os PDFs. RAs positivos são sempre verdes e os negativos, vermelhos.
+espelhada na API para os PDFs. FOs positivos são sempre verdes e os negativos, vermelhos.
 
 ## Verificações
 

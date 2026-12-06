@@ -92,7 +92,7 @@ export function OccurrenceChart({
   if (!total)
     return (
       <EmptyState
-        title="Nenhum RA no período"
+        title="Nenhum FO no período"
         description="Os registros positivos e negativos aparecerão aqui."
       />
     );
@@ -105,7 +105,7 @@ export function OccurrenceChart({
       <div
         className="relative mx-auto h-44 w-full max-w-64"
         role="img"
-        aria-label={`${positive} RAs positivos e ${negative} negativos`}
+        aria-label={`${positive} FOs positivos e ${negative} negativos`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer>

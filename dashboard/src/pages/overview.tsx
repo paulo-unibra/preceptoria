@@ -78,7 +78,7 @@ export default function Overview() {
       icon: ClipboardCheck,
     },
     {
-      label: "Registros acadêmicos",
+      label: "FOs",
       value: number(totals.occurrences),
       caption: `${number(totals.positive)} positivos · ${number(totals.negative)} negativos`,
       icon: BookOpen,
@@ -86,7 +86,7 @@ export default function Overview() {
     {
       label: "Encaminhamentos em aberto",
       value: number(totals.referrals),
-      caption: `${number(totals.review)} RA(s) aguardando revisão`,
+      caption: `${number(totals.review)} ${totals.review === 1 ? "FO" : "FOs"} aguardando revisão`,
       icon: HeartHandshake,
     },
   ];
@@ -147,7 +147,7 @@ export default function Overview() {
         </Card>
         <Card className="glass min-w-0 gap-0 p-4 sm:p-5">
           <PanelHeading
-            title="Registros acadêmicos"
+            title="FOs"
             description="Distribuição entre positivos e negativos"
           />
           <Suspense fallback={<div role="status"><span className="sr-only">Carregando gráfico de registros…</span><ChartSkeleton donut /></div>}>
@@ -180,8 +180,8 @@ export default function Overview() {
             <TableRow>
               <TableHead className="pl-6">Turma</TableHead>
               <TableHead>Frequência</TableHead>
-              <TableHead>RAs positivos</TableHead>
-              <TableHead>RAs negativos</TableHead>
+              <TableHead>FOs positivos</TableHead>
+              <TableHead>FOs negativos</TableHead>
               <TableHead>Aulas registradas</TableHead>
               <TableHead className="pr-6 text-right">Acompanhamento</TableHead>
             </TableRow>

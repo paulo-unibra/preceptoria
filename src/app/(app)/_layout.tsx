@@ -17,8 +17,8 @@ export default function AppLayout() {
         <Stack.Screen name="dashboard-dia" options={{ title: 'Registros do dia' }} />
         <Stack.Screen name="lista-estudantes" options={{ title: 'Estudantes' }} />
         <Stack.Screen name="estudante/[id]" options={{ title: 'Ficha do estudante' }} />
-        <Stack.Screen name="ocorrencia/nova" options={{ title: 'Novo registro (RA)' }} />
-        <Stack.Screen name="ocorrencia/[id]" options={{ title: 'Registro de acompanhamento' }} />
+        <Stack.Screen name="ocorrencia/nova" options={{ title: 'Novo FO' }} />
+        <Stack.Screen name="ocorrencia/[id]" options={{ title: 'Detalhes do FO' }} />
         <Stack.Screen name="ranking" options={{ title: 'Ranking' }} />
       </Stack>
     </WorkProvider>

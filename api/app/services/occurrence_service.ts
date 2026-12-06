@@ -21,15 +21,15 @@ export interface Warning {
 }
 
 export default class OccurrenceService {
-  /** O código precisa existir na tabela de RAs e estar ativo. */
+  /** O código precisa existir na tabela de FOs e estar ativo. */
   static async assertCodeUsable(code: number) {
     const ra = await RaCode.findBy('code', code)
     if (!ra || !ra.isActive)
-      throw invalid(`O código RA ${String(code).padStart(2, '0')} não está disponível.`)
+      throw invalid(`O código FO ${String(code).padStart(2, '0')} não está disponível.`)
     return ra
   }
 
-  /** RN08: procura outro RA ativo do mesmo estudante, na mesma data e com o mesmo código. Só sinaliza. */
+  /** RN08: procura outro FO ativo do mesmo estudante, na mesma data e com o mesmo código. Só sinaliza. */
   static async findPossibleDuplicate(
     studentId: number,
     occurredOn: string,
@@ -49,14 +49,14 @@ export default class OccurrenceService {
       warnings.push({
         code: 'possible_duplicate',
         message:
-          'Já existe um RA com o mesmo código para este estudante nesta data. Confira se não é duplicado.',
+          'Já existe um FO com o mesmo código para este estudante nesta data. Confira se não é duplicado.',
         related_id: occurrence.possibleDuplicateOfId,
       })
     }
     if (occurrence.polarityDivergent) {
       warnings.push({
         code: 'polarity_divergent',
-        message: `Registro antigo: a polaridade gravada (${occurrence.polarity}) diverge da faixa do código RA ${occurrence.raCode}. O valor original foi preservado para conferência.`,
+        message: `Registro antigo: a polaridade gravada (${occurrence.polarity}) diverge da faixa do código FO ${occurrence.raCode}. O valor original foi preservado para conferência.`,
       })
     }
     return warnings

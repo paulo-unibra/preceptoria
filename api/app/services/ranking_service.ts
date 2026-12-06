@@ -1,4 +1,5 @@
 import Attendance from '#models/attendance'
+import type Classroom from '#models/classroom'
 import Occurrence from '#models/occurrence'
 import Student from '#models/student'
 import UniformCheck from '#models/uniform_check'
@@ -7,7 +8,9 @@ import ClassroomAccess from '#services/classroom_access'
 import SettingsService, { type RankingSettings } from '#services/settings_service'
 import { addDays } from '#support/dates'
 
-export type RankingKind = 'weekly' | 'biweekly'
+type RankingOptions =
+  | { kind: 'annual'; classroom: Classroom }
+  | { kind: 'weekly' | 'biweekly'; end: string; classroomId?: number }
 
 interface Components {
   positives: number
@@ -41,17 +44,33 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 async function componentsFor(
   studentIds: number[],
   from: string,
-  to: string
+  to: string,
+  classroomId?: number
 ): Promise<Map<number, Components>> {
   const map = new Map<number, Components>()
   if (!studentIds.length) return map
+  const occurrenceQuery = Occurrence.query()
+    .select('student_id', 'polarity')
+    .whereIn('student_id', studentIds)
+    .where('status', 'active')
+    .whereBetween('occurred_on', [from, to])
+  const attendanceQuery = Attendance.query()
+    .select('student_id', 'status', 'is_justified')
+    .whereIn('student_id', studentIds)
+    .whereBetween('date', [from, to])
+  const uniformQuery = UniformCheck.query()
+    .select('student_id', 'uniform_status', 'footwear_status')
+    .whereIn('student_id', studentIds)
+    .whereBetween('date', [from, to])
+  if (classroomId !== undefined) {
+    occurrenceQuery.where('classroom_id', classroomId)
+    attendanceQuery.where('classroom_id', classroomId)
+    uniformQuery.where('classroom_id', classroomId)
+  }
   const [occurrences, attendances, uniforms] = await Promise.all([
-    Occurrence.query()
-      .whereIn('student_id', studentIds)
-      .where('status', 'active')
-      .whereBetween('occurred_on', [from, to]),
-    Attendance.query().whereIn('student_id', studentIds).whereBetween('date', [from, to]),
-    UniformCheck.query().whereIn('student_id', studentIds).whereBetween('date', [from, to]),
+    occurrenceQuery,
+    attendanceQuery,
+    uniformQuery,
   ])
   const get = (id: number) => {
     let c = map.get(id)
@@ -99,34 +118,35 @@ async function componentsFor(
  * pontuação positiva não aparecem, evitando expor indevidamente quem está com dificuldades.
  */
 export default class RankingService {
-  static async build(user: User, opts: { kind: RankingKind; end: string; classroomId?: number }) {
+  static async build(user: User, opts: RankingOptions) {
     const settings: RankingSettings = await SettingsService.get('ranking')
-    const days = settings.period_days[opts.kind]
-    const to = opts.end
-    const from = addDays(to, -(days - 1))
-    const prevTo = addDays(from, -1)
-    const prevFrom = addDays(prevTo, -(days - 1))
+    const annual = opts.kind === 'annual'
+    const classroomId = annual ? opts.classroom.id : opts.classroomId
+    const days = annual ? 0 : settings.period_days[opts.kind]
+    const to = annual ? `${opts.classroom.schoolYear}-12-31` : opts.end
+    const from = annual ? `${opts.classroom.schoolYear}-01-01` : addDays(to, 1 - days)
+    const previousPeriod = annual ? null : { from: addDays(from, -days), to: addDays(from, -1) }
 
     const studentsQuery = Student.query().where('is_active', true).whereNotNull('classroom_id')
     await ClassroomAccess.scope(studentsQuery, user, 'classroom_id')
-    if (opts.classroomId) studentsQuery.where('classroom_id', opts.classroomId)
+    if (classroomId) studentsQuery.where('classroom_id', classroomId)
     const students = await studentsQuery
     const ids = students.map((s) => s.id)
 
     const [current, previous] = await Promise.all([
-      componentsFor(ids, from, to),
-      componentsFor(ids, prevFrom, prevTo),
+      componentsFor(ids, from, to, annual ? classroomId : undefined),
+      previousPeriod ? componentsFor(ids, previousPeriod.from, previousPeriod.to) : null,
     ])
-    const w = settings.weights
+    const w = annual ? { ...settings.weights, progress: 0 } : settings.weights
 
     const entries = students
       .map((s) => {
         const c = current.get(s.id)
         if (!c) return null
-        const prev = previous.get(s.id)
+        const prev = previous?.get(s.id)
         const netNow = c.positives - c.negatives
         const netBefore = prev ? prev.positives - prev.negatives : 0
-        const progress = Math.max(0, netNow - netBefore)
+        const progress = previous ? Math.max(0, netNow - netBefore) : 0
         const points = {
           positive_ras: c.positives * w.positive_ra,
           negative_ras: c.negatives * w.negative_ra,
@@ -181,8 +201,8 @@ export default class RankingService {
     return {
       kind: opts.kind,
       period: { from, to },
-      previous_period: { from: prevFrom, to: prevTo },
-      criteria: settings,
+      previous_period: previousPeriod,
+      criteria: { ...settings, weights: w },
       data: ranking,
     }
   }
