@@ -17,6 +17,7 @@ const Ranking = lazy(() => import("@/pages/ranking"));
 const Reports = lazy(() => import("@/pages/reports"));
 const Activity = lazy(() => import("@/pages/activity"));
 const Imports = lazy(() => import("@/pages/imports"));
+const Triggers = lazy(() => import("@/pages/triggers"));
 
 function ProtectedRoute() {
   const { user, loading, error, retry, signOut } = useAuth();
@@ -84,6 +85,7 @@ export default function App() {
           <Route path="relatorios" element={<Reports />} />
           <Route path="atividade" element={<Activity />} />
           <Route path="importacoes" element={<Imports />} />
+          <Route path="gatilhos" element={<Triggers />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>

@@ -9,6 +9,13 @@ export type {
   RankingResponse,
   Totals,
   Paginated as Page,
+  Trigger,
+  TriggerAudience,
+  TriggerAudienceOption,
+  TriggerEvent,
+  TriggerInput,
+  TriggerList,
+  TriggerVariable,
 } from "../../../src/lib/types";
 
 import type { AuditLog } from "../../../src/lib/types";

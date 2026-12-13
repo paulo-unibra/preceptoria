@@ -31,6 +31,7 @@ const StudentNfcCardsController = () => import('#controllers/student_nfc_cards_c
 const McpController = () => import('#controllers/mcp_controller')
 const McpOauthController = () => import('#controllers/mcp_oauth_controller')
 const WhatsAppWebhookController = () => import('#controllers/whatsapp_webhook_controller')
+const TriggersController = () => import('#controllers/triggers_controller')
 
 const adminOnly = middleware.role({ roles: ['admin'] })
 const staff = middleware.role({ roles: ['admin', 'coordenacao'] })
@@ -68,6 +69,9 @@ router
         router.delete('auth/mcp', [McpOauthController, 'disconnect'])
 
         // Administração
+        router.get('triggers', [TriggersController, 'index']).use(adminOnly)
+        router.post('triggers', [TriggersController, 'store']).use(adminOnly)
+        router.put('triggers/:id', [TriggersController, 'update']).use(adminOnly)
         router.get('imports/students', [StudentImportsController, 'index']).use(adminOnly)
         router.post('imports/students', [StudentImportsController, 'store']).use(adminOnly)
         router.get('imports/students/:id', [StudentImportsController, 'show']).use(adminOnly)

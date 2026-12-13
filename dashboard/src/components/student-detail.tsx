@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, Loading } from "@/components/feedback";
 
 export function StudentDetail({
@@ -110,6 +111,7 @@ export function StudentDetail({
                 </div>
               </div>
               <ImportedProfile studentId={student.id} />
+              {student.whatsapp_phone !== undefined && <StudentWhatsApp key={student.id} student={student} reload={() => detail.refetch()} />}
               {student.tracking_notes && (
                 <p className="rounded-2xl bg-white/40 p-4 text-sm leading-6">
                   {student.tracking_notes}
@@ -245,5 +247,52 @@ export function StudentDetail({
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function StudentWhatsApp({ student, reload }: { student: Student; reload: () => Promise<unknown> }) {
+  const [value, setValue] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save() {
+    if (value === null || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/students/${student.id}`, { method: "PATCH", body: { whatsapp_phone: value.trim() || null } });
+      await reload();
+      setValue(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível salvar o telefone.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="space-y-2 rounded-xl bg-white/70 p-3">
+      {value === null ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-medium">WhatsApp do aluno</h4>
+            <p className="text-sm text-muted-foreground">{student.whatsapp_phone ?? "Telefone não informado"}</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => { setError(""); setValue(student.whatsapp_phone ?? ""); }}>Editar telefone</Button>
+        </div>
+      ) : (
+        <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+          <label className="block space-y-1 text-sm font-medium">
+            <span>WhatsApp do aluno</span>
+            <Input type="tel" value={value} maxLength={30} disabled={saving} onChange={(event) => setValue(event.target.value)} />
+          </label>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" disabled={saving}>Salvar telefone</Button>
+            <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => setValue(null)}>Cancelar</Button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }

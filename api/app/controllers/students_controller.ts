@@ -18,6 +18,15 @@ import {
 } from '#validators/student'
 import { boolParam, pageParams, toId } from '#support/query'
 import { parseDate } from '#support/dates'
+import { invalid } from '#support/errors'
+import { whatsappPhone } from '#support/whatsapp_phone'
+
+function studentPhone(value: string | null | undefined) {
+  if (!value) return null
+  const normalized = whatsappPhone(value)
+  if (!normalized) throw invalid('Informe um número válido de WhatsApp com DDD.')
+  return normalized
+}
 
 export function storageDir(...parts: string[]) {
   return join(app.makePath(env.get('STORAGE_PATH') ?? 'storage'), ...parts)
@@ -27,6 +36,8 @@ export function storageDir(...parts: string[]) {
 async function serializeStudent(student: Student, user: User) {
   const privacy = await SettingsService.get('privacy')
   const json = student.serialize()
+  if (user.role === 'admin')
+    json.whatsapp_phone = student.whatsappPhone ? `+${student.whatsappPhone}` : null
   const canSeePhone = privacy.guardian_phone_roles.includes(user.role)
   const canSeePhoto = privacy.photo_roles.includes(user.role)
   json.has_photo = canSeePhoto && student.hasPhoto
@@ -84,6 +95,7 @@ export default class StudentsController {
     const student = await Student.create({
       fullName: data.full_name,
       registration: data.registration ?? null,
+      whatsappPhone: studentPhone(data.whatsapp_phone),
       birthDate: data.birth_date ? parseDate(data.birth_date) : null,
       classroomId: data.classroom_id ?? null,
       trackingNotes: data.tracking_notes ?? null,
@@ -117,6 +129,9 @@ export default class StudentsController {
     student.merge({
       ...(data.full_name !== undefined && { fullName: data.full_name }),
       ...(data.registration !== undefined && { registration: data.registration }),
+      ...(data.whatsapp_phone !== undefined && {
+        whatsappPhone: studentPhone(data.whatsapp_phone),
+      }),
       ...(data.birth_date !== undefined && {
         birthDate: data.birth_date ? parseDate(data.birth_date) : null,
       }),

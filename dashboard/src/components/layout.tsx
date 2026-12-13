@@ -17,6 +17,7 @@ import {
   Trophy,
   Upload,
   Users,
+  Zap,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -41,7 +42,8 @@ const navigation = [
   { path: "/ranking", label: "Destaques", icon: Trophy, description: "Veja os destaques das turmas no período." },
   { path: "/relatorios", label: "Relatórios", icon: FileChartColumn, description: "Consulte e exporte os indicadores consolidados das turmas." },
   { path: "/atividade", label: "Atividade", icon: Activity, description: "Confira quem gravou ou alterou os registros e o que mudou." },
-  { path: "/importacoes", label: "Importações", icon: Upload, description: "Importe fichas de estudantes e consulte o histórico de arquivos." },
+  { path: "/importacoes", label: "Importações", icon: Upload, description: "Importe fichas de estudantes e consulte o histórico de arquivos.", admin: true },
+  { path: "/gatilhos", label: "Gatilhos", icon: Zap, description: "Configure mensagens de WhatsApp acionadas por eventos da Preceptoria.", admin: true },
 ];
 const roles = {
   admin: "Administração",
@@ -67,7 +69,7 @@ export default function Layout() {
   const { user, signOut } = useAuth();
   const visibleNavigation = navigation.filter(
     (item) =>
-      (item.path !== "/importacoes" || user?.role === "admin") &&
+      (!item.admin || user?.role === "admin") &&
       (item.path !== "/atividade" || user?.role === "admin" || user?.role === "coordenacao"),
   );
   const client = useQueryClient();
@@ -80,7 +82,7 @@ export default function Layout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/";
   const current = navigation.find((item) => item.path === pathname) ?? navigation[0];
   const isActivity = current.path === "/atividade";
-  const hasFilters = current.path !== "/importacoes" && (!isActivity || visibleNavigation.includes(current));
+  const hasFilters = !current.admin && (!isActivity || visibleNavigation.includes(current));
   const classrooms = useQuery({
     queryKey: isActivity ? ["classrooms", "all"] : ["classrooms"],
     queryFn: ({ signal }) =>

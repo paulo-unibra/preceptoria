@@ -56,6 +56,7 @@ export default defineConfig({
     () => import('@adonisjs/auth/auth_provider'),
     () => import('@adonisjs/limiter/limiter_provider'),
     { file: () => import('#providers/attendance_whatsapp_test_provider'), environment: ['web'] },
+    { file: () => import('#providers/whatsapp_triggers_provider'), environment: ['web'] },
   ],
 
   /*

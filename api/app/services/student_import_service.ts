@@ -9,6 +9,7 @@ import Student from '#models/student'
 import Guardian from '#models/guardian'
 import AuditLog from '#models/audit_log'
 import { conflict } from '#support/errors'
+import { importedWhatsAppPhone } from '#support/whatsapp_phone'
 import {
   classroomFromFilename,
   classroomKey,
@@ -158,6 +159,7 @@ export default class StudentImportService {
                   registration: item.registration,
                   birthDate: item.birthDate ? DateTime.fromISO(item.birthDate) : null,
                   classroomId: classroom.id,
+                  whatsappPhone: importedWhatsAppPhone(item.profile),
                   isActive: true,
                 },
                 { client: trx }
@@ -175,6 +177,7 @@ export default class StudentImportService {
                   'Nascimento diferente do cadastro existente; a data cadastrada foi preservada.'
                 )
               if (!student.classroomId) student.classroomId = classroom.id
+              student.whatsappPhone ??= importedWhatsAppPhone(item.profile)
               if (!student.isActive)
                 warnings.push('O estudante já estava inativo e não foi reativado automaticamente.')
             }

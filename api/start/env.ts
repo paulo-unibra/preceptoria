@@ -48,7 +48,12 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   WHATSAPP_ATTENDANCE_TEST_ENABLED: Env.schema.boolean.optional(),
   WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID: Env.schema.number.optional(),
+  WHATSAPP_ATTENDANCE_TEST_PROVIDER: Env.schema.enum.optional(['meta', 'waha'] as const),
   WHATSAPP_TEST_RECIPIENT: Env.schema.string.optional(),
+  WHATSAPP_WAHA_URL: Env.schema.string.optional(),
+  WHATSAPP_WAHA_API_KEY: Env.schema.string.optional(),
+  WHATSAPP_WAHA_SESSION: Env.schema.string.optional(),
+  WHATSAPP_TRIGGERS_ENABLED: Env.schema.boolean.optional(),
   WHATSAPP_PHONE_NUMBER_ID: Env.schema.string.optional(),
   WHATSAPP_ACCESS_TOKEN: Env.schema.string.optional(),
   WHATSAPP_APP_SECRET: Env.schema.string.optional(),

@@ -72,6 +72,7 @@ export default class WhatsAppWebhookController {
           const prior = statuses.slice(0, statuses.indexOf(event.status))
           await db
             .from(ATTENDANCE_WHATSAPP_TESTS)
+            .where('provider', 'meta')
             .where((query) => {
               query.where('meta_message_id', event.id)
               if (event.biz_opaque_callback_data)

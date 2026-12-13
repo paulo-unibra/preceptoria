@@ -20,6 +20,7 @@ export default function AppLayout() {
         <Stack.Screen name="ocorrencia/nova" options={{ title: 'Novo FO' }} />
         <Stack.Screen name="ocorrencia/[id]" options={{ title: 'Detalhes do FO' }} />
         <Stack.Screen name="ranking" options={{ title: 'Ranking' }} />
+        <Stack.Screen name="gatilhos" options={{ title: 'Gatilhos' }} />
       </Stack>
     </WorkProvider>
   );

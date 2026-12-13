@@ -5,6 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { StudentAvatar, useCanWrite } from '@/components/domain';
 import { ThemedText } from '@/components/themed-text';
 import { StudentNfcCard } from '@/components/student-nfc-card';
+import { StudentWhatsApp } from '@/features/triggers/student-whatsapp';
 import { useToast } from '@/components/ui/toast';
 import { Badge, Button, Card, Chip, ChipRow, ErrorView, Loading, Screen, SectionTitle, StatTile } from '@/components/ui/kit';
 import { Spacing } from '@/constants/theme';
@@ -114,6 +115,7 @@ export default function StudentScreen() {
       </Card>
 
       {canWrite ? <StudentNfcCard key={s.id} studentId={s.id} /> : null}
+      {s.whatsapp_phone !== undefined ? <StudentWhatsApp key={s.id} student={s} reload={student.reload} /> : null}
 
       <SectionTitle>Responsáveis</SectionTitle>
       {s.guardians?.length ? (

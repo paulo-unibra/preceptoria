@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { afterCreate, BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
+import { queueWhatsAppTriggers } from '#services/whatsapp_triggers'
 
 export type AuditAction = 'create' | 'update' | 'cancel'
 export type AuditChanges = Record<string, { old: unknown; new: unknown }>
@@ -38,4 +39,9 @@ export default class AuditLog extends BaseModel {
 
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
+
+  @afterCreate()
+  static async queueTriggers(log: AuditLog) {
+    await queueWhatsAppTriggers(log)
+  }
 }

@@ -39,3 +39,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## WhatsApp attendance test
+
+- WAHA is the temporary WhatsApp Web provider for attendance tests while Meta API access is pending. Meta is the default provider.
+- To enable WAHA, apply the API migrations and set `WHATSAPP_ATTENDANCE_TEST_ENABLED=true`, `WHATSAPP_ATTENDANCE_TEST_PROVIDER=waha`, `WHATSAPP_WAHA_URL`, and `WHATSAPP_WAHA_API_KEY` in the API environment. Set `WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID` to the test classroom and `WHATSAPP_TEST_RECIPIENT` to one test number in international digits. The message contains no student data. [Setup instructions](api/README.md#whatsapp-de-teste-para-presença)
+- Pair a dedicated test WhatsApp account with the WAHA `default` session, register a presence in the test classroom, and check the receiving phone. The `accepted` status in `attendance_whatsapp_tests` records WAHA's acceptance of the request.
+- On 2026-12-10, all 105 API tests passed, including the simulated WAHA flow. Live delivery remained pending because the local Docker daemon denied access and the test account still needed pairing. API lint and type checking passed. Expo lint reported 19 existing app errors.

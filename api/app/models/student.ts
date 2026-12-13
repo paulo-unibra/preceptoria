@@ -16,6 +16,9 @@ export default class Student extends AuditedModel {
   @column()
   declare registration: string | null
 
+  @column({ serializeAs: null })
+  declare whatsappPhone: string | null
+
   @column.date()
   declare birthDate: DateTime | null
 

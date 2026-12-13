@@ -30,6 +30,13 @@ export default function MoreScreen() {
       <SectionTitle>Indicadores</SectionTitle>
       <Button label="Ranking da turma" variant="secondary" onPress={() => router.push('/ranking')} />
 
+      {user?.role === 'admin' ? (
+        <>
+          <SectionTitle>Administração</SectionTitle>
+          <Button label="Gatilhos" variant="secondary" onPress={() => router.push('/gatilhos')} />
+        </>
+      ) : null}
+
       <SectionTitle>Conta</SectionTitle>
       <Button label="Sair" variant="danger" onPress={() => signOut()} />
 

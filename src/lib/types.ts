@@ -37,6 +37,48 @@ export interface Student {
   is_active: boolean;
   classroom?: Classroom | null;
   guardians?: Guardian[];
+  whatsapp_phone?: string | null;
+}
+
+export type TriggerAudience = 'students' | 'guardians' | 'both';
+
+export interface TriggerAudienceOption {
+  id: TriggerAudience;
+  label: string;
+}
+
+export interface TriggerEvent {
+  id: string;
+  label: string;
+  scope: 'student' | 'classroom' | 'selected_classroom';
+}
+
+export interface TriggerVariable {
+  id: string;
+  label: string;
+  event?: string;
+  audience?: TriggerAudience;
+}
+
+export interface TriggerInput {
+  event: string;
+  action: 'send_whatsapp';
+  audience: TriggerAudience;
+  target_classroom_id: number | null;
+  message: string;
+  is_active: boolean;
+}
+
+export interface Trigger extends TriggerInput {
+  id: number;
+}
+
+export interface TriggerList {
+  data: Trigger[];
+  events: TriggerEvent[];
+  audiences: TriggerAudienceOption[];
+  variables: TriggerVariable[];
+  sending_enabled: boolean;
 }
 
 export interface Paginated<T> {

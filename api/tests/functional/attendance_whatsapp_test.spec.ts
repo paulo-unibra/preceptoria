@@ -3,7 +3,10 @@ import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import testUtils from '@adonisjs/core/services/test_utils'
 import env from '#start/env'
-import { sendNextAttendanceWhatsAppTest } from '#services/attendance_whatsapp_test'
+import {
+  attendanceWhatsAppTestConfig,
+  sendNextAttendanceWhatsAppTest,
+} from '#services/attendance_whatsapp_test'
 import { API, makeClassroom, makeStudent, makeUser, today } from '#tests/helpers'
 
 const TEST_RECIPIENT = '15555550123'
@@ -24,7 +27,12 @@ test.group('WhatsApp de teste para presença', (group) => {
     const previousSecret = env.get('WHATSAPP_APP_SECRET')
     const previousVerifyToken = env.get('WHATSAPP_WEBHOOK_VERIFY_TOKEN')
     const previousClassroom = env.get('WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID')
+    const previousProvider = env.get('WHATSAPP_ATTENDANCE_TEST_PROVIDER')
+    const previousWahaUrl = env.get('WHATSAPP_WAHA_URL')
+    const previousWahaKey = env.get('WHATSAPP_WAHA_API_KEY')
+    const previousWahaSession = env.get('WHATSAPP_WAHA_SESSION')
     env.set('WHATSAPP_ATTENDANCE_TEST_ENABLED', true)
+    env.set('WHATSAPP_ATTENDANCE_TEST_PROVIDER', 'meta')
     env.set('WHATSAPP_PHONE_NUMBER_ID', '12345')
     env.set('WHATSAPP_ACCESS_TOKEN', 'token-ficticio')
     env.set('WHATSAPP_ATTENDANCE_TEMPLATE', 'hello_world')
@@ -45,7 +53,105 @@ test.group('WhatsApp de teste para presença', (group) => {
       env.set('WHATSAPP_WEBHOOK_VERIFY_TOKEN', previousVerifyToken ?? '')
       env.set('WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID', previousClassroom)
       if (previousClassroom === undefined) delete process.env.WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID
+      env.set('WHATSAPP_ATTENDANCE_TEST_PROVIDER', previousProvider)
+      if (previousProvider === undefined) delete process.env.WHATSAPP_ATTENDANCE_TEST_PROVIDER
+      env.set('WHATSAPP_WAHA_URL', previousWahaUrl ?? '')
+      env.set('WHATSAPP_WAHA_API_KEY', previousWahaKey ?? '')
+      env.set('WHATSAPP_WAHA_SESSION', previousWahaSession ?? '')
     }
+  })
+
+  test('WAHA usa somente a turma de teste e os registros enfileirados para esse provedor', async ({
+    client,
+    assert,
+  }) => {
+    const allowed = await makeClassroom('Turma de teste WAHA')
+    const other = await makeClassroom('Outra turma')
+    const user = await makeUser('preceptor', [allowed, other])
+    const savePresence = async (classroom: typeof allowed) => {
+      const student = await makeStudent(classroom)
+      const response = await client
+        .put(`${API}/attendances/bulk`)
+        .loginAs(user)
+        .json({
+          classroom_id: classroom.id,
+          start_time: '07:30',
+          date: today(),
+          records: [{ student_id: student.id, status: 'present' }],
+        })
+      response.assertStatus(200)
+    }
+
+    await savePresence(allowed)
+
+    env.set('WHATSAPP_ATTENDANCE_TEST_PROVIDER', 'waha')
+    env.set('WHATSAPP_WAHA_URL', 'http://127.0.0.1:3000')
+    env.set('WHATSAPP_WAHA_API_KEY', '')
+    assert.isNull(attendanceWhatsAppTestConfig())
+    env.set('WHATSAPP_WAHA_API_KEY', 'chave-waha-ficticia')
+    assert.isNull(attendanceWhatsAppTestConfig())
+    env.set('WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID', allowed.id)
+    env.set('WHATSAPP_WAHA_SESSION', '')
+    const defaultConfig = attendanceWhatsAppTestConfig()
+    assert.equal(defaultConfig?.provider === 'waha' ? defaultConfig.session : null, 'default')
+    env.set('WHATSAPP_WAHA_SESSION', 'session_teste')
+    env.set('WHATSAPP_PHONE_NUMBER_ID', '')
+    env.set('WHATSAPP_ACCESS_TOKEN', '')
+    await savePresence(other)
+    await savePresence(allowed)
+
+    const requests: string[] = []
+    const chatId = '123456789000001@lid'
+    const messageId = 'true_123456789000001@lid_a123'
+    const fakeFetch: typeof fetch = async (url, init) => {
+      requests.push(String(url))
+      const headers = new Headers(init?.headers)
+      assert.equal(headers.get('X-Api-Key'), 'chave-waha-ficticia')
+      assert.isNull(headers.get('Authorization'))
+      if (new URL(String(url)).pathname === '/api/contacts/check-exists') {
+        assert.isUndefined(init?.body)
+        return Response.json({ numberExists: true, chatId })
+      }
+      assert.equal(init?.method, 'POST')
+      assert.deepEqual(JSON.parse(String(init?.body)), {
+        session: 'session_teste',
+        chatId,
+        text: 'Preceptoria: teste de aviso de presença.',
+      })
+      return Response.json({ id: { _serialized: messageId } }, { status: 201 })
+    }
+    await sendNextAttendanceWhatsAppTest(fakeFetch)
+    await sendNextAttendanceWhatsAppTest(fakeFetch)
+    assert.deepEqual(requests, [
+      `http://127.0.0.1:3000/api/contacts/check-exists?phone=${TEST_RECIPIENT}&session=session_teste`,
+      'http://127.0.0.1:3000/api/sendText',
+    ])
+
+    const records = await db.from('attendance_whatsapp_tests').orderBy('attendance_id')
+    assert.lengthOf(records, 2)
+    assert.equal(records[0].provider, 'meta')
+    assert.equal(records[0].status, 'pending')
+    assert.equal(records[1].provider, 'waha')
+    assert.equal(records[1].status, 'accepted')
+    assert.equal(records[1].waha_message_id, messageId)
+    assert.isNull(records[1].meta_message_id)
+    assert.isNull(records[1].callback_key)
+    assert.isNull(records[1].delivery_status)
+
+    await savePresence(allowed)
+    let attempts = 0
+    await sendNextAttendanceWhatsAppTest(async (url) => {
+      attempts++
+      assert.include(String(url), '/api/contacts/check-exists')
+      return Response.json({ numberExists: false })
+    })
+    const unresolved = await db
+      .from('attendance_whatsapp_tests')
+      .orderBy('attendance_id', 'desc')
+      .first()
+    assert.equal(attempts, 1)
+    assert.equal(unresolved.status, 'failed')
+    assert.isNull(unresolved.waha_message_id)
   })
 
   test('enfileira somente a mudança para presente e envia um único teste ao destinatário fixo', async ({

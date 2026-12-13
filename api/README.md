@@ -39,30 +39,71 @@ senha aleatória para o administrador inicial e a exibe **uma única vez**.
 
 ### WhatsApp de teste para presença
 
-Para ativar o teste, aplique a migration com `node ace migration:run`, configure as variáveis no
-servidor e reinicie a API:
+Para ativar o teste, aplique as migrations com `node ace migration:run`, defina as variáveis no
+servidor e reinicie a API. Configure `WHATSAPP_ATTENDANCE_TEST_ENABLED=true` e
+`WHATSAPP_TEST_RECIPIENT` com um único número de teste, incluindo o código do país, só com dígitos.
+`WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID` identifica a turma de teste e é obrigatório com WAHA e em
+produção.
 
-- `WHATSAPP_ATTENDANCE_TEST_ENABLED=true`
-- `WHATSAPP_PHONE_NUMBER_ID` com o ID do remetente de teste no painel da Meta
-- `WHATSAPP_TEST_RECIPIENT` com o único destinatário verificado, incluindo o código do país
-- `WHATSAPP_ACCESS_TOKEN` com o token de acesso da Meta, mantido nos segredos da API
-- `WHATSAPP_ATTENDANCE_TEST_CLASSROOM_ID` com o ID da turma de teste, obrigatório em produção
+A entrada em **Presente** enfileira até um aviso por aluno e data. A fila é gravada na mesma
+transação da frequência e o envio acontece em segundo plano. A tabela `attendance_whatsapp_tests`
+registra o provedor selecionado para cada aviso. Ao trocar a configuração, a API processa os avisos
+pendentes do provedor selecionado. Em ambos os modos, a mensagem de teste é genérica e omite dados
+do aluno.
 
-No painel da Meta, confirme o destinatário de teste. O servidor envia apenas para o número
-configurado. O padrão é o modelo `hello_world` em `en_US`. Para testar o texto de
-presença, configure `WHATSAPP_ATTENDANCE_TEMPLATE` e `WHATSAPP_ATTENDANCE_TEMPLATE_LANGUAGE`
-com um modelo aprovado sem parâmetros. Nenhum dado do estudante é incluído na mensagem.
+#### WAHA (conexão temporária por WhatsApp Web)
 
-A entrada em **Presente** enfileira um máximo de um aviso por aluno e data. A fila é gravada na
-mesma transação da chamada e o envio acontece em segundo plano. A tabela
-`attendance_whatsapp_tests` registra o resultado da API da Meta. `accepted` indica aceite da
-requisição pela Meta. O webhook registra o resultado em `delivery_status`, incluindo `failed`,
-`delivered` e `read`, e guarda o código de falha em `delivery_error_code`.
+1. Inicie uma instância do WAHA conforme o [guia de instalação](https://waha.devlike.pro/docs/overview/quick-start/).
+   Se o WAHA e a API estiverem na mesma máquina, publique a porta do Docker apenas em `127.0.0.1`
+   com `-p 127.0.0.1:3000:3000`.
+2. No painel do WAHA, inicie a sessão `default` e leia o QR em **Aparelhos conectados** com uma
+   conta do WhatsApp dedicada a testes. Aguarde o estado `WORKING`. Se a conta já estiver pareada
+   em outra sessão, use o nome que aparece no painel em `WHATSAPP_WAHA_SESSION`.
+3. Na API, configure `WHATSAPP_ATTENDANCE_TEST_PROVIDER=waha`, `WHATSAPP_WAHA_URL` com a origem
+   da instância (por exemplo, `http://127.0.0.1:3000`) e `WHATSAPP_WAHA_API_KEY` com a chave de
+   acesso do WAHA. Use uma turma e um destinatário de teste.
+4. Registre uma presença na turma de teste. A API consulta o WAHA para obter o chat do número
+   configurado. A fila grava `accepted` e `waha_message_id` quando o WAHA aceita o envio. Confira a
+   entrega no aparelho de destino.
+
+#### Meta (provedor padrão)
+
+Use `WHATSAPP_ATTENDANCE_TEST_PROVIDER=meta`, `WHATSAPP_PHONE_NUMBER_ID` com o ID do remetente de
+teste e `WHATSAPP_ACCESS_TOKEN` com o token da Meta. Confirme o destinatário no painel da Meta.
+O padrão é o modelo `hello_world` em `en_US`. Para testar o texto de presença, configure
+`WHATSAPP_ATTENDANCE_TEMPLATE` e `WHATSAPP_ATTENDANCE_TEMPLATE_LANGUAGE` com um modelo aprovado
+sem parâmetros.
+
+`accepted` indica aceite da requisição pela Meta. O webhook registra o resultado em
+`delivery_status`, incluindo `failed`, `delivered` e `read`, e guarda o código da falha em
+`delivery_error_code`.
 
 Para receber os status, configure `WHATSAPP_APP_SECRET` com o Segredo do aplicativo da Meta e gere
 um valor próprio para `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. Na Meta, informe a URL pública HTTPS
 `https://preceptoria.bibliafoco.com.br/webhooks/whatsapp`, use o mesmo token de verificação e assine
 o campo `messages` da conta do WhatsApp Business. Os dois segredos ficam no ambiente da API.
+
+### Gatilhos de WhatsApp
+
+Administradores podem criar, editar e pausar gatilhos em **Mais → Administração → Gatilhos**
+no app ou em **Gatilhos** no dashboard. Escolha um evento, os destinatários e escreva a mensagem.
+Para eventos sem turma de origem, como **Criar turma**, selecione a turma que deve receber o aviso.
+Eventos de um aluno usam os contatos daquele aluno, e eventos de turma usam os alunos ativos da turma.
+
+Insira variáveis no editor ou digite `{{aluno}}`, `{{destinatario}}`, `{{turma}}`,
+`{{evento}}` e `{{data}}`. A data corresponde ao dia em que o evento foi registrado.
+Use `{{responsavel}}` ao notificar responsáveis e `{{situacao_frequencia}}` em
+**Registrar frequência**. Por exemplo, `Olá, {{destinatario}}. Frequência de {{aluno}}: {{situacao_frequencia}}.`
+
+O telefone do aluno pode ser editado em sua ficha pelo administrador e também é preenchido pela
+importação quando o documento tem celular na seção **Contato do estudante**. A opção **Responsáveis**
+usa os telefones dos responsáveis ativos cadastrados.
+
+Aplique as migrations e configure `WHATSAPP_TRIGGERS_ENABLED=true`, `WHATSAPP_WAHA_URL`,
+`WHATSAPP_WAHA_API_KEY` e, se necessário, `WHATSAPP_WAHA_SESSION`. Os gatilhos usam o WAHA para
+enviar o texto configurado aos contatos cadastrados. O número fixo do teste de presença pertence
+ao fluxo de teste descrito acima. Gatilhos pausados ou eventos anteriores à ativação não geram avisos.
+Em `trigger_deliveries`, `accepted` indica que o WAHA aceitou o envio.
 
 ## Perfis e acesso (RF-01, RNF02)
 

@@ -24,7 +24,14 @@ declare module '@adonisjs/core/http' {
 const auditLog = async () => (await import('#models/audit_log')).default
 
 /** Campos que nunca entram no diff de auditoria. */
-const IGNORED_FIELDS = new Set(['createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'password'])
+const IGNORED_FIELDS = new Set([
+  'createdAt',
+  'updatedAt',
+  'createdBy',
+  'updatedBy',
+  'password',
+  'whatsappPhone',
+])
 
 /** Diff calculado em beforeUpdate e gravado em afterUpdate (depois do UPDATE ter dado certo). */
 const pendingChanges = new WeakMap<object, AuditChanges>()

@@ -5,6 +5,7 @@ export const createStudentValidator = vine.compile(
   vine.object({
     full_name: vine.string().trim().minLength(3).maxLength(160),
     registration: vine.string().trim().maxLength(40).optional().nullable(),
+    whatsapp_phone: vine.string().trim().maxLength(30).optional().nullable(),
     birth_date: pastOrTodayDate().optional().nullable(),
     classroom_id: vine.number().positive().optional().nullable(),
     tracking_notes: text(4000).optional().nullable(),
@@ -16,6 +17,7 @@ export const updateStudentValidator = vine.compile(
   vine.object({
     full_name: vine.string().trim().minLength(3).maxLength(160).optional(),
     registration: vine.string().trim().maxLength(40).optional().nullable(),
+    whatsapp_phone: vine.string().trim().maxLength(30).optional().nullable(),
     birth_date: pastOrTodayDate().optional().nullable(),
     classroom_id: vine.number().positive().optional().nullable(),
     tracking_notes: text(4000).optional().nullable(),
