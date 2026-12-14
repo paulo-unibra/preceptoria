@@ -120,6 +120,81 @@ test.group('Gatilhos de WhatsApp', (group) => {
     )
   })
 
+  test('modo de teste envia a frequência somente da turma indicada', async ({ client, assert }) => {
+    const testClassroom = await makeClassroom()
+    const otherClassroom = await makeClassroom()
+    const admin = await makeUser('admin')
+    const teacher = await makeUser('preceptor', [testClassroom, otherClassroom])
+    const testStudent = await makeStudent(testClassroom)
+    const otherStudent = await makeStudent(otherClassroom)
+    for (const [student, phone] of [
+      [testStudent, '(11) 98765-0010'],
+      [otherStudent, '(11) 98765-0011'],
+    ] as const)
+      await Guardian.create({
+        studentId: student.id,
+        fullName: 'Responsável fictício',
+        phone,
+        isActive: true,
+      })
+    const rule = {
+      event: 'attendance',
+      action: 'send_whatsapp',
+      audience: 'guardians',
+      message: '{{aluno}}',
+      is_active: true,
+    }
+    ;(await client.post(`${API}/triggers`).loginAs(admin).json(rule)).assertStatus(201)
+
+    const previousEnabled = env.get('WHATSAPP_TRIGGERS_ENABLED')
+    const previousClassroom = env.get('WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID')
+    env.set('WHATSAPP_TRIGGERS_ENABLED', false)
+    env.set('WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID', testClassroom.id)
+    try {
+      for (const [classroom, student] of [
+        [otherClassroom, otherStudent],
+        [testClassroom, testStudent],
+      ] as const) {
+        const saved = await client
+          .put(`${API}/attendances/bulk`)
+          .loginAs(teacher)
+          .json({
+            classroom_id: classroom.id,
+            start_time: '07:30',
+            date: today(),
+            records: [{ student_id: student.id, status: 'present' }],
+          })
+        saved.assertStatus(200)
+      }
+      const sent: string[] = []
+      for (let i = 0; i < 3; i++)
+        await processWhatsAppTriggers(async (input, options) => {
+          const url = new URL(String(input))
+          if (url.pathname === '/api/contacts/check-exists') {
+            return Response.json({
+              numberExists: true,
+              chatId: `${url.searchParams.get('phone')}@c.us`,
+            })
+          }
+          sent.push(
+            `${JSON.parse(String(options?.body)).chatId}|${JSON.parse(String(options?.body)).text}`
+          )
+          return Response.json({ id: 'id-modo-teste' })
+        })
+      assert.deepEqual(sent, [`5511987650010@c.us|${testStudent.fullName}`])
+      assert.deepEqual(
+        (await db.from('trigger_executions').orderBy('id')).map((row) => row.classroom_id),
+        [testClassroom.id]
+      )
+    } finally {
+      env.set('WHATSAPP_TRIGGERS_ENABLED', previousEnabled ?? false)
+      if (previousClassroom === undefined) {
+        env.set('WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID', undefined as unknown as number)
+        delete process.env.WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID
+      } else env.set('WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID', previousClassroom)
+    }
+  })
+
   test('personaliza por aluno e responsável e valida as variáveis disponíveis', async ({
     client,
     assert,

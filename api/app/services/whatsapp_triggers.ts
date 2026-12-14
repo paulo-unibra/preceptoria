@@ -18,11 +18,17 @@ const EXECUTIONS = 'trigger_executions'
 const DELIVERIES = 'trigger_deliveries'
 
 export function triggerSenderConfig() {
-  return env.get('WHATSAPP_TRIGGERS_ENABLED') ? wahaConfig() : null
+  const testClassroomId = env.get('WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID')
+  if (testClassroomId !== undefined) {
+    if (!Number.isSafeInteger(testClassroomId) || testClassroomId <= 0) return null
+  } else if (!env.get('WHATSAPP_TRIGGERS_ENABLED')) return null
+  const config = wahaConfig()
+  return config && { ...config, testClassroomId }
 }
 
 export async function queueWhatsAppTriggers(audit: AuditLog) {
-  if (!audit.userId || !triggerSenderConfig()) return
+  const sender = triggerSenderConfig()
+  if (!audit.userId || !sender) return
   // O NFC acrescenta uma entrada de auditoria de origem além da gravação da frequência.
   if (audit.entity === 'attendances' && !audit.changes.status) return
   const event = triggerEventIds.find((id) => {
@@ -32,6 +38,12 @@ export async function queueWhatsAppTriggers(audit: AuditLog) {
     )
   })
   if (!event) return
+  const testClassroomId = sender.testClassroomId
+  if (
+    testClassroomId !== undefined &&
+    (event !== 'attendance' || audit.classroomId !== testClassroomId)
+  )
+    return
 
   async function queue(trx: TransactionClientContract) {
     const rules = await trx
@@ -58,7 +70,7 @@ export async function queueWhatsAppTriggers(audit: AuditLog) {
           audit_log_id: audit.id,
           event,
           audience: rule.audience,
-          classroom_id: rule.target_classroom_id ?? classroomId,
+          classroom_id: testClassroomId ?? rule.target_classroom_id ?? classroomId,
           message: rule.message,
         }))
       )
@@ -101,7 +113,7 @@ type StudentRecipient = {
   classroom_name: string | null
 }
 
-async function expandExecution(execution: Execution) {
+async function expandExecution(execution: Execution, testClassroomId?: number) {
   await db.transaction(async (trx) => {
     const claimed = await trx
       .from(EXECUTIONS)
@@ -115,6 +127,7 @@ async function expandExecution(execution: Execution) {
       .leftJoin('classrooms as c', 'c.id', 's.classroom_id')
       .where('s.is_active', true)
       .select('s.id', 's.full_name', 's.whatsapp_phone', 'c.name as classroom_name')
+    if (testClassroomId !== undefined) students.where('s.classroom_id', testClassroomId)
     if (event.scope === 'student') {
       const subject =
         event.entity === 'students'
@@ -205,7 +218,7 @@ export async function processWhatsAppTriggers(request: typeof fetch = fetch) {
     .where('claimed_at', '<', new Date(Date.now() - 120_000).toISOString())
     .update({ status: 'unknown', phone: null, rendered_message: null })
 
-  const execution: Execution | undefined = await db
+  const executions = db
     .from(`${EXECUTIONS} as e`)
     .join('audit_logs as a', 'a.id', 'e.audit_log_id')
     .where('e.status', 'pending')
@@ -221,16 +234,28 @@ export async function processWhatsAppTriggers(request: typeof fetch = fetch) {
       'a.created_at'
     )
     .orderBy('e.id')
-    .first()
-  if (execution) await expandExecution(execution)
+  if (config.testClassroomId !== undefined) {
+    executions.where('e.event', 'attendance').where('e.classroom_id', config.testClassroomId)
+    executions.where('a.classroom_id', config.testClassroomId)
+  }
+  const execution: Execution | undefined = await executions.first()
+  if (execution) await expandExecution(execution, config.testClassroomId)
 
-  const pending = await db
+  const deliveries = db
     .from(`${DELIVERIES} as d`)
     .join(`${EXECUTIONS} as e`, 'e.id', 'd.execution_id')
     .where('d.status', 'pending')
     .select('d.id', 'd.phone', 'd.rendered_message', 'e.message')
     .orderBy('d.id')
     .limit(10)
+  if (config.testClassroomId !== undefined) {
+    deliveries
+      .join('audit_logs as a', 'a.id', 'e.audit_log_id')
+      .where('e.event', 'attendance')
+      .where('e.classroom_id', config.testClassroomId)
+      .where('a.classroom_id', config.testClassroomId)
+  }
+  const pending = await deliveries
   for (const delivery of pending) {
     const claimed = await db
       .from(DELIVERIES)

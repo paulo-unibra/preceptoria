@@ -105,6 +105,11 @@ enviar o texto configurado aos contatos cadastrados. O número fixo do teste de 
 ao fluxo de teste descrito acima. Gatilhos pausados ou eventos anteriores à ativação não geram avisos.
 Em `trigger_deliveries`, `accepted` indica que o WAHA aceitou o envio.
 
+Para testar apenas a frequência em uma turma, mantenha `WHATSAPP_TRIGGERS_ENABLED=false`, defina
+`WHATSAPP_TRIGGERS_TEST_CLASSROOM_ID` com o ID da turma e reinicie a API. Com um gatilho de frequência
+ativo, apenas essa turma pode gerar e processar avisos nesse modo; as demais filas ficam suspensas.
+Remova o ID para sair do modo de teste.
+
 ## Perfis e acesso (RF-01, RNF02)
 
 | Perfil | Pode |
