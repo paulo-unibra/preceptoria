@@ -67,7 +67,7 @@ function ReportCard({
         consolidados.
       </p>
       <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
-        <GraduationCap className="size-4 text-[#9c8068]" />
+        <GraduationCap className="size-4 text-muted-foreground" />
         {classroom.students_count ?? 0} estudantes ativos
       </p>
       <Button
@@ -82,7 +82,7 @@ function ReportCard({
         {busy ? "Preparando relatório…" : "Baixar relatório"}
       </Button>
       {error && (
-        <p role="alert" className="mt-3 text-xs text-red-700">
+        <p role="alert" className="mt-3 text-xs text-destructive">
           {error}
         </p>
       )}

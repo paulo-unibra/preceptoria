@@ -76,7 +76,7 @@ export function ErrorState({
       role="alert"
       className="glass flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center"
     >
-      <AlertCircle className="size-7 text-amber-600" />
+      <AlertCircle className="size-7 text-warning-ink" />
       <h2 className="font-semibold">Não foi possível carregar os dados</h2>
       <p className="max-w-lg text-sm text-muted-foreground">{error.message}</p>
       {retry && (

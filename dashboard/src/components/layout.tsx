@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  School,
   ShieldCheck,
   Trophy,
   Upload,
@@ -42,6 +43,7 @@ const navigation = [
   { path: "/ranking", label: "Destaques", icon: Trophy, description: "Veja os destaques das turmas no período." },
   { path: "/relatorios", label: "Relatórios", icon: FileChartColumn, description: "Consulte e exporte os indicadores consolidados das turmas." },
   { path: "/atividade", label: "Atividade", icon: Activity, description: "Confira quem gravou ou alterou os registros e o que mudou." },
+  { path: "/turmas", label: "Turmas", icon: School, description: "Cadastre as turmas e defina a equipe que atende cada uma.", admin: true },
   { path: "/importacoes", label: "Importações", icon: Upload, description: "Importe fichas de estudantes e consulte o histórico de arquivos.", admin: true },
   { path: "/gatilhos", label: "Gatilhos", icon: Zap, description: "Configure mensagens de WhatsApp acionadas por eventos da Preceptoria.", admin: true },
 ];
@@ -154,7 +156,6 @@ export default function Layout() {
       <aside className="dashboard-sidebar">
         <SidebarBrand compact={compact} />
         <div className="mt-9">
-          {!compact && <p className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Painel escolar</p>}
           {renderNavigation()}
         </div>
         <div className="mt-auto space-y-3 pt-8">

@@ -14,10 +14,10 @@ import { EmptyState } from "@/components/feedback";
 import { number } from "@/lib/utils";
 
 const tooltipStyle = {
-  border: "1px solid #e2e7e3",
+  border: "1px solid var(--line)",
   borderRadius: 10,
-  background: "#fff",
-  boxShadow: "0 6px 20px #18211d14",
+  background: "var(--panel)",
+  color: "var(--ink)",
   fontSize: 12,
 };
 export function AttendanceChart({
@@ -38,26 +38,26 @@ export function AttendanceChart({
           accessibilityLayer
         >
           <CartesianGrid
-            stroke="#e2e7e3"
+            stroke="var(--line)"
             vertical={false}
           />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fontSize: 10, fill: "#5b665f" }}
+            tick={{ fontSize: 11, fill: "var(--muted-ink)" }}
             minTickGap={28}
             dy={10}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fontSize: 10, fill: "#5b665f" }}
+            tick={{ fontSize: 11, fill: "var(--muted-ink)" }}
             allowDecimals={false}
           />
           <Tooltip
             contentStyle={tooltipStyle}
-            cursor={{ fill: "#edf3ee" }}
+            cursor={{ fill: "var(--subtle)" }}
           />
           <Bar
             name="Presenças"

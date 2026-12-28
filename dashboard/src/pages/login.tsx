@@ -3,10 +3,7 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  GraduationCap,
   LoaderCircle,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/brand";
@@ -34,46 +31,11 @@ export default function Login() {
     }
   }
   return (
-    <main className="login-scene min-h-svh p-5 sm:p-10">
-      <div className="mx-auto flex min-h-[calc(100svh-80px)] max-w-6xl flex-col">
-        <Brand />
-        <div className="grid flex-1 items-center gap-16 py-12 lg:grid-cols-2">
-          <section className="hidden lg:block">
-            <span className="eyebrow">
-              <Sparkles className="size-3.5" /> Um novo olhar para a educação
-            </span>
-            <h1 className="mt-7 text-5xl leading-[1.15] font-semibold tracking-[-0.045em]">
-              Mais clareza.
-              <br />
-              Mais cuidado.
-              <br />
-              <span className="text-primary">Mais possibilidades.</span>
-            </h1>
-            <p className="mt-6 max-w-sm leading-7 text-muted-foreground">
-              Transforme os registros do dia a dia em uma visão completa da
-              jornada de cada estudante.
-            </p>
-            <div className="glass mt-10 flex max-w-sm items-center gap-4 p-5">
-              <div className="soft-icon">
-                <GraduationCap />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">
-                  Uma escola mais conectada
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Pessoas, dados e decisões no mesmo lugar.
-                </p>
-              </div>
-            </div>
-          </section>
-          <section className="glass mx-auto w-full max-w-md p-7 sm:p-10">
-            <span className="eyebrow">Bem-vindo de volta</span>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight">
-              Seu próximo olhar
-              <br />
-              começa aqui.
-            </h2>
+    <main className="grid min-h-svh place-items-center p-5 sm:p-10">
+      <div className="w-full max-w-md space-y-5">
+          <section className="rounded-2xl border bg-card p-6 sm:p-8">
+            <Brand />
+            <h1 className="mt-8 text-3xl font-semibold tracking-tight">Entrar no painel</h1>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Entre com a mesma conta do aplicativo Preceptoria.
             </p>
@@ -125,7 +87,7 @@ export default function Login() {
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
+                  className="rounded-lg bg-danger-surface p-3 text-sm text-destructive"
                 >
                   {error}
                 </p>
@@ -136,21 +98,16 @@ export default function Login() {
                 className="mt-2 h-12 w-full"
               >
                 {busy ? (
-                  <LoaderCircle className="animate-spin" />
+                  <><LoaderCircle aria-hidden="true" className="animate-spin" /> Entrando…</>
                 ) : (
                   <>
-                    Acessar dashboard
+                     Entrar
                     <ArrowRight />
                   </>
                 )}
               </Button>
             </form>
-            <p className="mt-7 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="size-4" />
-              Acesso seguro e restrito à sua equipe
-            </p>
           </section>
-        </div>
         <footer className="text-center text-xs text-muted-foreground">
           Preceptoria · Secretaria de Educação de Itapissuma
         </footer>

@@ -73,7 +73,7 @@ export default function Ranking() {
               </Badge>
               <Medal
                 className={
-                  index === 0 ? "size-7 text-[#c38b49]" : "size-7 text-[#a89784]"
+                  index === 0 ? "size-7 text-warning-ink" : "size-7 text-muted-foreground"
                 }
                 strokeWidth={1.5}
               />

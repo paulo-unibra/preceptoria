@@ -39,6 +39,7 @@ const entities = new Map([
   ["notifications", "Notificação"],
   ["referrals", "Encaminhamento"],
   ["classrooms", "Turma"],
+  ["users", "Usuário"],
   ["students", "Estudante"],
   ["guardians", "Responsável"],
   ["student_imports", "Importação de fichas"],
@@ -48,6 +49,12 @@ const entities = new Map([
 ]);
 
 const fields = new Map([
+  ["name", "Nome"],
+  ["school_year", "Ano letivo"],
+  ["shift", "Turno"],
+  ["is_active", "Ativo"],
+  ["classroom_ids", "Turmas vinculadas (IDs)"],
+  ["user_ids", "Equipe da turma (IDs)"],
   ["classroom_id", "ID da turma"],
   ["student_id", "ID do estudante"],
   ["lesson_day_id", "ID do diário"],

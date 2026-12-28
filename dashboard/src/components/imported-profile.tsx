@@ -44,11 +44,11 @@ export function ImportedProfile({ studentId }: { studentId: number }) {
         {profile.school_name} · {profile.school_year}
       </p>
       {profile.warnings.length > 0 && (
-        <details className="mt-4 rounded-xl bg-amber-50/70 p-3">
-          <summary className="cursor-pointer text-xs font-medium text-amber-900">
+        <details className="mt-4 rounded-xl bg-warning-surface p-3 text-warning-ink">
+          <summary className="cursor-pointer text-xs font-medium">
             {profile.warnings.length} aviso(s) de leitura e qualidade dos dados
           </summary>
-          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-5 text-amber-900">
+          <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-5">
             {profile.warnings.map((warning, index) => (
               <li key={index}>{warning}</li>
             ))}

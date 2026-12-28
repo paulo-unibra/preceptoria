@@ -153,8 +153,8 @@ export default function Occurrences() {
                       variant="secondary"
                       className={
                         item.polarity === "positive"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-rose-50 text-rose-700"
+                          ? "bg-success-surface text-success-ink"
+                          : "bg-danger-surface text-destructive"
                       }
                     >
                       {item.polarity === "positive" ? "Positivo" : "Negativo"}
@@ -164,7 +164,7 @@ export default function Occurrences() {
                     {item.needs_review ? (
                       <Badge
                         variant="secondary"
-                        className="bg-amber-50 text-amber-800"
+                        className="bg-warning-surface text-warning-ink"
                       >
                         Revisão pendente
                       </Badge>
@@ -240,7 +240,7 @@ export default function Occurrences() {
             </div>
           </dl>
           {selected?.needs_review && (
-            <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">
+            <p className="rounded-xl bg-warning-surface p-3 text-xs leading-6 text-warning-ink">
               Este registro precisa de conferência pela equipe responsável.
               {selected.polarity_divergent && " Há divergência na polaridade."}
               {selected.possible_duplicate_of_id &&

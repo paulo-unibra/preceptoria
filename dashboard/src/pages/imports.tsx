@@ -238,7 +238,7 @@ export default function Imports() {
         {validationError && (
           <p
             role="alert"
-            className="flex items-center gap-2 rounded-xl bg-amber-50/70 p-3 text-xs text-amber-900"
+            className="flex items-center gap-2 rounded-xl bg-warning-surface p-3 text-xs text-warning-ink"
           >
             <AlertCircle className="size-4" />
             {validationError}
@@ -264,7 +264,7 @@ export default function Imports() {
                   : "Importação concluída"
               }
               description={`${result.classroom.name} · Ano letivo ${result.classroom.school_year} · ${result.pages} páginas`}
-              action={<CheckCheck className="size-6 text-emerald-700" />}
+              action={<CheckCheck className="size-6 text-success-ink" />}
             />
             <p className="mb-5 break-words text-xs text-muted-foreground">
               {result.filename}
@@ -319,7 +319,7 @@ export default function Imports() {
                       variant="secondary"
                       className={
                         row.action === "conflict"
-                          ? "bg-amber-50 text-amber-900"
+                          ? "bg-warning-surface text-warning-ink"
                           : "bg-white/40"
                       }
                     >

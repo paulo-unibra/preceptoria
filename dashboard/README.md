@@ -33,6 +33,8 @@ Inicie a API conforme [`../api/README.md`](../api/README.md). As contas de demon
 - Destaques semanais, pontuação e pesos retornados pela API.
 - Download autenticado de relatórios individuais e por turma em PDF.
 - Área **Importações** para administradores: upload de fichas SGGE/Sicap, turma pelo nome do arquivo, criação de estudantes/responsáveis, extração de fotos, avisos por ficha e histórico de resultados.
+- Área **Turmas** (administração): criar e editar turmas, desativar e reativar (com confirmação), e definir a **equipe** de cada uma, isto é, quais preceptores e coordenadores a enxergam. Turma sem equipe é destacada. O nome é validado contra turmas equivalentes do mesmo ano ("9° A" = "9º ANO A"), igual à importação de fichas.
+- **Mapa de endereços** (administração e coordenação) na visão geral: Brasil com os estados coloridos pela quantidade de estudantes; ao clicar num estado o mapa amplia, mostra os municípios e um ponto por cidade; ao clicar numa cidade amplia de novo e mostra um ponto por bairro. A lista ao lado espelha o mapa (e é a alternativa por teclado), `Esc` ou **Voltar** sobe um nível, e o filtro de turma vale para o mapa. Só aparecem contagens, nunca nome ou endereço de estudante.
 - Foto autenticada na listagem e no detalhe do estudante; ficha cadastral completa importada disponível para administração.
 - Sidebar responsiva, navegação por teclado, estados de carregamento, erro e ausência de dados.
 
@@ -66,6 +68,19 @@ Os tokens ficam em `sessionStorage` (por aba), são enviados no header `Authoriz
 O processamento acontece no servidor, com a mesma autenticação da API. O ano vem do PDF e o destino da turma vem do nome do arquivo, independentemente dos filtros do dashboard. Reenviar o mesmo PDF recupera o resultado sem duplicações. Conflitos de matrícula/nome/turma são sinalizados, e dados manuais e fotos existentes são preservados. Fichas sem foto ficam com iniciais como fallback. PDFs digitalizados sem texto precisam passar por OCR antes do envio.
 
 Os dados cadastrais extensos e sensíveis ficam na ficha importada de acesso administrativo. Valores normalizados e originais são mostrados juntos quando há diferença. Consulte [`../api/README.md`](../api/README.md#importação-de-fichas-de-estudantes-sgge--sicap) para os contratos e regras de persistência.
+
+### Mapa: dados geográficos
+
+Os contornos vêm do IBGE e ficam em `public/maps/` (publicados junto com o painel, sem requisição externa em tempo de uso): `brasil.json` (27 estados) e `uf/<UF>.json` (municípios de cada estado, carregado só quando o estado é aberto). Todos usam a mesma projeção, então o zoom é apenas trocar a área visível do SVG.
+
+Para regenerar (por exemplo, quando o IBGE criar municípios), com internet:
+
+```bash
+cd dashboard
+node scripts/build-map-data.mjs
+```
+
+O script baixa as malhas do IBGE, simplifica os contornos (proporcional ao tamanho do município) e grava os arquivos (~8,6 MB no total; cada estado é baixado separadamente). Um município cadastrado no IBGE sem malha publicada (hoje, Boa Esperança do Norte-MT) é avisado no terminal e não é desenhado. A API precisa estar atualizada (`node ace migration:run`) e, para posicionar bairros, com `GEOCODING_ENABLED=true` ([detalhes](../api/README.md#mapa-de-endereços)). No Apache, a pasta `maps/` não deve ter fallback para `index.html` (veja `api/deploy/apache-preceptoria-static.conf`).
 
 ### Design
 

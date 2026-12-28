@@ -76,7 +76,7 @@ export function StudentDetail({
         if (!open) close();
       }}
     >
-      <DialogContent className="max-h-[92svh] overflow-y-auto overscroll-contain rounded-3xl border-white/70 bg-[#f8f3eb]/80 bg-linear-to-br from-white/35 to-transparent p-5 shadow-[0_32px_100px_-24px_#26170f80,inset_0_1px_0_#ffffffb3] backdrop-blur-2xl sm:max-w-5xl sm:p-8">
+      <DialogContent className="max-h-[92svh] overflow-y-auto overscroll-contain rounded-xl bg-card p-5 sm:max-w-5xl sm:p-8">
         <DialogHeader className="border-b border-white/50 pb-5 pr-6">
           <DialogTitle>Trajetória do estudante</DialogTitle>
           <DialogDescription>
@@ -164,7 +164,7 @@ export function StudentDetail({
                             key={`${item.type}-${item.id}`}
                             className="flex gap-3 rounded-xl bg-white/70 p-3"
                           >
-                            <span className="mt-1 size-2 shrink-0 rounded-full bg-[#ac937a]" />
+                            <span className="mt-1 size-2 shrink-0 rounded-full bg-muted-foreground" />
                             <div className="min-w-0 flex-1">
                               <p className="text-sm">{item.label}</p>
                               <p className="mt-1 text-xs text-muted-foreground">
@@ -238,7 +238,7 @@ export function StudentDetail({
                 Exportar histórico em PDF
               </Button>
               {downloadError && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-sm text-destructive">
                   {downloadError}
                 </p>
               )}

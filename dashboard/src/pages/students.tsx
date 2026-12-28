@@ -138,7 +138,7 @@ export default function Students() {
                   <TableCell>
                     <Badge
                       variant="secondary"
-                      className="bg-emerald-50 text-emerald-700"
+                      className="bg-success-surface text-success-ink"
                     >
                       Ativo
                     </Badge>

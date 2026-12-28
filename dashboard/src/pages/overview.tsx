@@ -10,6 +10,7 @@ import {
   HeartHandshake,
   Users,
 } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { useFilters } from "@/lib/filters";
 import { buildTimeline, summarizeReports } from "@/lib/analytics";
 import { number, percentage } from "@/lib/utils";
@@ -43,11 +44,17 @@ const OccurrenceChart = lazy(() =>
     default: module.OccurrenceChart,
   })),
 );
+const LocationsCard = lazy(
+  () => import("@/components/locations/locations-card"),
+);
 
 export default function Overview() {
   const { reports, loading, error, retry } = useReports();
   const { classrooms, classroomId, from, to } = useFilters();
+  const { user } = useAuth();
   const [params] = useSearchParams();
+  // Endereços agregados: administração e coordenação (a API aplica o mesmo limite).
+  const canSeeMap = user?.role === "admin" || user?.role === "coordenacao";
   if (loading) return <PageSkeleton />;
   if (error) return <ErrorState error={error} retry={retry} />;
   if (!reports.length)
@@ -158,6 +165,20 @@ export default function Overview() {
           </Suspense>
         </Card>
       </div>
+      {canSeeMap && (
+        <Suspense
+          fallback={
+            <Card className="glass min-w-0 gap-0 p-4 sm:p-5">
+              <div role="status">
+                <span className="sr-only">Carregando mapa…</span>
+                <ChartSkeleton />
+              </div>
+            </Card>
+          }
+        >
+          <LocationsCard classroomId={classroomId} />
+        </Suspense>
+      )}
       <Card className="glass gap-0 overflow-hidden p-0">
         <div className="px-6 pt-6">
           <PanelHeading
@@ -235,7 +256,7 @@ export default function Overview() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-success-ink">
                       <ArrowUpRight className="size-3.5" />
                       {number(report.totals.occurrences.positive)}
                     </span>
@@ -254,7 +275,7 @@ export default function Overview() {
                       variant="secondary"
                       className={
                         pending
-                          ? "bg-amber-50 text-amber-800"
+                          ? "bg-warning-surface text-warning-ink"
                            : ""
                       }
                     >
