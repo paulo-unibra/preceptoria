@@ -139,15 +139,26 @@ test.group('Cartão NFC e frequência', (group) => {
         .loginAs(user)
         .json({ token })
     ).assertStatus(200)
-    const payload = { token, classroom_id: classroom.id, date: today(), start_time: '07:30' }
+    const payload = {
+      token,
+      classroom_id: classroom.id,
+      date: today(),
+      start_time: '07:30',
+      arrival_time: '07:30',
+    }
     const first = await client.post(`${API}/attendances/nfc`).loginAs(user).json(payload)
     first.assertStatus(200)
     assert.equal(first.body().student.id, student.id)
     assert.equal(first.body().attendance.status, 'present')
+    assert.isNull(first.body().attendance.arrival_time)
     assert.equal(first.body().attendance.student_id, student.id)
     assert.isFalse(first.body().already_recorded)
-    const repeated = await client.post(`${API}/attendances/nfc`).loginAs(user).json(payload)
+    const repeated = await client
+      .post(`${API}/attendances/nfc`)
+      .loginAs(user)
+      .json({ ...payload, arrival_time: '07:49' })
     repeated.assertStatus(200)
+    assert.equal(repeated.body().attendance.status, 'present')
     assert.isTrue(repeated.body().already_recorded)
     assert.lengthOf(await Attendance.all(), 1)
     assert.equal((await Attendance.firstOrFail()).createdBy, user.id)
@@ -159,7 +170,29 @@ test.group('Cartão NFC e frequência', (group) => {
     )
   })
 
-  test('marca falta como presença, mantém outros alunos e preserva atraso/manual e horário da chamada', async ({
+  test('registra atraso na primeira leitura às 02:19 para aula das 02:00', async ({
+    client,
+    assert,
+  }) => {
+    const classroom = await makeClassroom()
+    const student = await makeStudent(classroom)
+    const user = await makeUser('admin')
+    const url = `${API}/students/${student.id}/nfc-card`
+    const token = (await client.post(`${url}/prepare`).loginAs(user)).body().token
+    await client.post(`${url}/activate`).loginAs(user).json({ token })
+    const result = await client.post(`${API}/attendances/nfc`).loginAs(user).json({
+      token,
+      classroom_id: classroom.id,
+      date: today(),
+      start_time: '02:00',
+      arrival_time: '02:19',
+    })
+    result.assertStatus(200)
+    assert.equal(result.body().attendance.status, 'late')
+    assert.equal((await Attendance.firstOrFail()).arrivalTime, '02:19')
+  })
+
+  test('converte falta em atraso pelo início salvo e preserva o registro manual na releitura', async ({
     client,
     assert,
   }) => {
@@ -194,10 +227,17 @@ test.group('Cartão NFC e frequência', (group) => {
           ],
         })
     ).assertStatus(200)
-    const payload = { token, classroom_id: classroom.id, date: today(), start_time: '08:00' }
+    const payload = {
+      token,
+      classroom_id: classroom.id,
+      date: today(),
+      start_time: '08:00',
+      arrival_time: '07:31',
+    }
     const result = await client.post(`${API}/attendances/nfc`).loginAs(user).json(payload)
     result.assertStatus(200)
-    assert.equal(result.body().attendance.status, 'present')
+    assert.equal(result.body().attendance.status, 'late')
+    assert.equal(result.body().attendance.arrival_time, '07:31')
     assert.isFalse(result.body().attendance.is_justified)
     assert.isNull(result.body().attendance.note)
     assert.equal((await Attendance.findByOrFail('studentId', other.id)).status, 'absent')
@@ -287,6 +327,7 @@ test.group('Cartão NFC e frequência', (group) => {
       { token: 'invalid' },
       { date: DateTime.now().plus({ days: 1 }).toISODate() },
       { start_time: '25:99' },
+      { arrival_time: '24:00' },
     ]) {
       ;(
         await client

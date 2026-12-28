@@ -139,6 +139,8 @@ export default class StudentNfcCardsController {
       classroom_id: classroomId,
       date,
       start_time: startTime,
+      // Versões antigas não enviam a hora local da leitura. Use Brasília em vez de UTC.
+      arrival_time: arrivalTime = DateTime.now().setZone('America/Sao_Paulo').toFormat('HH:mm'),
     } = await request.validateUsing(nfcAttendanceValidator)
     await writableClassroom(auth.user!, classroomId)
     const card = await StudentNfcCard.findBy('tokenHash', digest(token))
@@ -179,26 +181,20 @@ export default class StudentNfcCardsController {
             { classroomId, date: parseDate(date), startTime },
             { client: trx }
           )
+        const late = arrivalTime > (session?.startTime ?? startTime)
+        const record = {
+          classroomId,
+          status: late ? 'late' : 'present',
+          arrivalTime: late ? arrivalTime : null,
+          isJustified: false,
+          note: null,
+        } as const
         if (attendance) {
-          attendance.merge({
-            classroomId,
-            status: 'present',
-            arrivalTime: null,
-            isJustified: false,
-            note: null,
-          })
+          attendance.merge(record)
           await attendance.save()
         } else {
           attendance = await Attendance.create(
-            {
-              studentId: student.id,
-              classroomId,
-              date: parseDate(date),
-              status: 'present',
-              arrivalTime: null,
-              isJustified: false,
-              note: null,
-            },
+            { ...record, studentId: student.id, date: parseDate(date) },
             { client: trx }
           )
         }

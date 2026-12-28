@@ -309,6 +309,8 @@ test.group('WhatsApp de teste para presença', (group) => {
         classroom_id: classroom.id,
         date: today(),
         start_time: '07:30',
+        // A leitura sem hora usa o relógio de Brasília; fixar evita depender do horário do teste.
+        arrival_time: '07:30',
       })
     ;(await scan()).assertStatus(200)
     ;(await scan()).assertStatus(200)
