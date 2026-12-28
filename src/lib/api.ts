@@ -1,17 +1,12 @@
 import Constants from "expo-constants";
 
-/**
- * Endereço da API.
- *  1. EXPO_PUBLIC_API_URL, se definido (ex.: https://api.escola.gov.br);
- *  2. senão, o mesmo computador que serve o app no Expo (para o celular alcançar a API na rede local);
- *  3. senão, localhost.
- */
+// No Dev Client via USB, o endereço do manifesto tem prioridade sobre o .env.local.
 function resolveServerUrl() {
+  const usbUrl = __DEV__ && Constants.expoConfig?.extra?.usbApiUrl;
+  if (typeof usbUrl === "string" && usbUrl) return usbUrl.replace(/\/$/, "");
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return fromEnv.replace(/\/$/, "");
-  const host = Constants.expoConfig?.hostUri?.split(":")[0];
-  // return `http://${host || 'localhost'}:3333`;
-  return "https://preceptoria.bibliafoco.com.br/";
+  return "https://preceptoria.bibliafoco.com.br";
 }
 
 export const SERVER_URL = resolveServerUrl();

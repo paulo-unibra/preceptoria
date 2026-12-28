@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import type { NdefRecord } from 'react-native-nfc-manager';
 
 const PREFIX = 'preceptoria:nfc:v1:';
@@ -23,7 +24,8 @@ function checkCancelled(signal: AbortSignal) {
 async function session<T>(
   signal: AbortSignal,
   message: string,
-  action: (library: typeof import('react-native-nfc-manager')) => Promise<T>
+  action: (library: typeof import('react-native-nfc-manager')) => Promise<T>,
+  operation: 'read' | 'write'
 ) {
   if (busy) throw new Error('Já existe uma operação NFC em andamento.');
   busy = true;
@@ -58,8 +60,16 @@ async function session<T>(
       timedOut = true;
       cancel();
     }, 45000);
-    nfcLog('aguardando cartão');
-    await manager.requestTechnology(library.NfcTech.Ndef, { alertMessage: message });
+    const readerMode = Platform.OS === 'android' && operation === 'write';
+    const { NfcAdapter } = library;
+    nfcLog(readerMode ? 'aguardando cartão em modo leitor' : 'aguardando cartão');
+    // Evita a entrega por Intent e espaça as sondagens de presença durante a escrita.
+    await manager.requestTechnology(library.NfcTech.Ndef, readerMode ? {
+      isReaderModeEnabled: true,
+      readerModeFlags: NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B |
+        NfcAdapter.FLAG_READER_NFC_F | NfcAdapter.FLAG_READER_NFC_V,
+      readerModeDelay: 1000,
+    } : { alertMessage: message });
     nfcLog('cartão conectado');
     checkCancelled(signal);
     const result = await action(library);
@@ -126,7 +136,8 @@ export function readNfcCard(signal: AbortSignal) {
     async (library) => {
       const tag = await library.default.ndefHandler.getNdefMessage();
       return decodeCard(tag?.ndefMessage, library);
-    }
+    },
+    'read'
   );
 }
 
@@ -147,11 +158,23 @@ export function writeNfcCard(token: string, signal: AbortSignal) {
       if (status.capacity < bytes.length)
         throw new Error('O cartão não tem espaço suficiente para o cadastro.');
       checkCancelled(signal);
-      await library.default.ndefHandler.writeNdefMessage(bytes);
+      nfcLog('iniciando escrita NDEF');
+      try {
+        await library.default.ndefHandler.writeNdefMessage(bytes);
+      } catch (error) {
+        nfcLog('falha na escrita NDEF', error);
+        if (error instanceof Error && error.message.includes('java.io.IOException'))
+          throw new Error(
+            'Falha ao gravar o cartão. Afaste-o, tente novamente e mantenha-o imóvel até a confirmação. Se a falha persistir, teste outro cartão regravável.',
+            { cause: error }
+          );
+        throw error;
+      }
       nfcLog('gravado, verificando');
       const verified = await library.default.ndefHandler.getNdefMessage();
       if (decodeCard(verified?.ndefMessage, library) !== token)
         throw new Error('Não foi possível confirmar a gravação. Cadastre o cartão novamente.');
-    }
+    },
+    'write'
   );
 }

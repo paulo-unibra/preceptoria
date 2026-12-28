@@ -43,17 +43,23 @@ export function NfcAttendanceButton({
       progress('Aproxime o cartão do estudante do celular.');
       const token = await readNfcCard(signal);
       if (signal.aborted) return;
-      progress('Salvando presença…');
+      const now = new Date();
+      const arrivalTime = [now.getHours(), now.getMinutes()]
+        .map((value) => String(value).padStart(2, '0'))
+        .join(':');
+      progress('Salvando frequência…');
       const result = await api<NfcAttendanceResult>('/attendances/nfc', {
         method: 'POST',
-        body: { token, classroom_id: classroomId, date, start_time: startTime },
+        body: { token, classroom_id: classroomId, date, start_time: startTime, arrival_time: arrivalTime },
       });
       if (signal.aborted) return;
       onRecorded(result.student.id, result.attendance);
       setMessage(
         result.already_recorded
           ? `${result.student.full_name}: comparecimento já registrado. O registro existente foi mantido.`
-          : `${result.student.full_name}: presença salva com sucesso.`
+          : result.attendance.status === 'late'
+            ? `${result.student.full_name}: atraso registrado. Chegada às ${result.attendance.arrival_time}.`
+            : `${result.student.full_name}: presença salva com sucesso.`
       );
     });
   }
@@ -80,8 +86,8 @@ export function NfcAttendanceButton({
         </ThemedText>
       ) : null}
       <ThemedText type="caption" themeColor="textSecondary">
-        A presença lida por NFC é salva imediatamente na turma e data selecionadas. A marcação
-        manual continua disponível.
+        A leitura salva a frequência imediatamente. Após o início da aula, o app registra atraso
+        e a hora de chegada.
       </ThemedText>
       {action.busy ? (
         <>

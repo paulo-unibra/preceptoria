@@ -4,6 +4,13 @@
     "appVersionSource": "local"
   },
   "build": {
+    "production": {
+      "extends": "apk",
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
     "apk": {
       "distribution": "internal",
       "credentialsSource": "local",

@@ -71,7 +71,7 @@ Fluxo diário do PDF: **entrar → turma e data → frequência e fardamento →
 | Enturmação e ficha (foto, responsáveis, histórico) | RF-04, RF-09 | ✔ | ✔ | ✔ |
 | Ranking semanal/quinzenal | RF-03 | ✔ | ✔ | ✔ |
 
-Cadastro de usuários, turmas, estudantes e a tabela de códigos FO é feito pela API (administração).
+Turmas e a equipe de cada uma (quem atende e gere) são cadastradas no dashboard, em **Turmas**. Cadastro de usuários, estudantes e a tabela de códigos FO continua pela API (administração).
 Ainda **não** há telas no app para: encaminhamentos (RF-11), exportar PDF, gráficos e administração.
 
 ## Preceptoria no ChatGPT
