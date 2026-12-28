@@ -169,7 +169,14 @@ test.group('Mapa: posição aproximada dos bairros', (group) => {
           'ti@escola.test'
         )
         return url.searchParams.get('q')!.startsWith('Centro')
-          ? reply([{ lat: '-7.77', lon: '-34.89', address: { 'ISO3166-2-lvl4': 'BR-PE' } }])
+          ? reply([
+              {
+                lat: '-7.77',
+                lon: '-34.89',
+                addresstype: 'suburb',
+                address: { 'ISO3166-2-lvl4': 'BR-PE' },
+              },
+            ])
           : reply([])
       }) as typeof fetch,
     })
@@ -212,7 +219,14 @@ test.group('Mapa: posição aproximada dos bairros', (group) => {
       delayMs: 0,
       fetcher: (async (input: URL | string) =>
         new URL(String(input)).searchParams.get('q')!.startsWith('Centro')
-          ? reply([{ lat: '-23.5', lon: '-46.6', address: { 'ISO3166-2-lvl4': 'BR-SP' } }])
+          ? reply([
+              {
+                lat: '-23.5',
+                lon: '-46.6',
+                addresstype: 'suburb',
+                address: { 'ISO3166-2-lvl4': 'BR-SP' },
+              },
+            ])
           : reply([{ lat: '48.85', lon: '2.35' }])) as typeof fetch,
     })
     await Geocoder.run()
@@ -222,6 +236,35 @@ test.group('Mapa: posição aproximada dos bairros', (group) => {
       assert.equal(place.status, 'not_found')
       assert.isNull(place.latitude)
     }
+  })
+
+  test('descarta rua, estação e outros lugares que não são área, mesmo no estado certo', async ({
+    assert,
+  }) => {
+    const room = await makeClassroom()
+    for (const name of ['Rua', 'Metro', 'Povoado']) {
+      await locate({ student: (await makeStudent(room)).id, city: 'Recife', neighborhood: name })
+    }
+    Geocoder.configure({
+      enabled: true,
+      delayMs: 0,
+      fetcher: (async (input: URL | string) => {
+        const q = new URL(String(input)).searchParams.get('q')!
+        const addresstype = q.startsWith('Rua')
+          ? 'residential'
+          : q.startsWith('Metro')
+            ? 'railway'
+            : 'hamlet'
+        return reply([
+          { lat: '-8.05', lon: '-34.9', addresstype, address: { 'ISO3166-2-lvl4': 'BR-PE' } },
+        ])
+      }) as typeof fetch,
+    })
+    await Geocoder.run()
+    const status = Object.fromEntries(
+      (await db.from('geocoded_places')).map((place) => [place.neighborhood_key, place.status])
+    )
+    assert.deepEqual(status, { RUA: 'not_found', METRO: 'not_found', POVOADO: 'found' })
   })
 
   test('limite de requisições interrompe a rodada sem marcar o bairro como não encontrado', async ({

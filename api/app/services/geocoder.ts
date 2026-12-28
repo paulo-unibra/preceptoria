@@ -9,6 +9,24 @@ const RETRY_NOT_FOUND_AFTER_DAYS = 30
 const BLOCK_AFTER_FAILURE_MS = 5 * 60_000
 const BRAZIL = { minLat: -34, maxLat: 6, minLon: -74.5, maxLon: -34 }
 
+/**
+ * Só áreas servem de posição para um bairro. O Nominatim também devolve ruas (`residential`),
+ * estações (`railway`), lazer etc. com o mesmo nome; esses pontos seriam falsos no mapa.
+ */
+const AREA_TYPES = new Set([
+  'suburb',
+  'neighbourhood',
+  'quarter',
+  'city_district',
+  'borough',
+  'hamlet',
+  'village',
+  'town',
+  'city',
+  'municipality',
+  'locality',
+])
+
 interface Place {
   uf: string
   city_key: string
@@ -163,7 +181,8 @@ export default class Geocoder {
     // 429, 5xx e erros de configuração: não marca o bairro como "não encontrado".
     if (!response.ok) return { status: 'stop' }
     const hits = (await response.json().catch(() => null)) as
-      { lat?: string; lon?: string; address?: Record<string, string> }[] | null
+      | { lat?: string; lon?: string; addresstype?: string; address?: Record<string, string> }[]
+      | null
     const hit = Array.isArray(hits) ? hits[0] : null
     const latitude = Number(hit?.lat)
     const longitude = Number(hit?.lon)
@@ -175,7 +194,12 @@ export default class Geocoder {
       latitude <= BRAZIL.maxLat &&
       longitude >= BRAZIL.minLon &&
       longitude <= BRAZIL.maxLon
-    if (!inBrazil || (state && state !== `BR-${place.uf}`)) return { status: 'not_found' }
+    if (
+      !inBrazil ||
+      (state && state !== `BR-${place.uf}`) ||
+      !AREA_TYPES.has(hit?.addresstype ?? '')
+    )
+      return { status: 'not_found' }
     return { status: 'found', latitude, longitude }
   }
 
