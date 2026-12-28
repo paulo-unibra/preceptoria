@@ -3,6 +3,7 @@ import { createCanvas, ImageData } from '@napi-rs/canvas'
 import { getDocument, OPS, Util, type PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { ImportedProfile, ImportedSection } from '../types/student_import.js'
 import { invalid } from '#support/errors'
+import { classroomKey, normalizeText } from '#support/classroom_name'
 
 interface PositionedText {
   text: string
@@ -24,13 +25,7 @@ export interface ParsedStudentPdf {
   students: ParsedStudent[]
 }
 
-export const normalizeText = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .replace(/\s+/g, ' ')
-    .trim()
+export { classroomKey, normalizeText }
 const keyFor = (value: string) =>
   normalizeText(value)
     .replace(/[^A-Z0-9]+/g, '_')
@@ -47,13 +42,6 @@ export function classroomFromFilename(filename: string) {
       'E_IMPORT_CLASSROOM'
     )
   return `${Number(match[1])}º ANO ${match[2].trim()}`
-}
-
-export function classroomKey(name: string) {
-  return normalizeText(name)
-    .replace(/[º°ª]/g, '')
-    .replace(/\b(ANO|SERIE)\b/g, '')
-    .replace(/[^A-Z0-9]/g, '')
 }
 
 export function normalizedDate(value: string): string | null {

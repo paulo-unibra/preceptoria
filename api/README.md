@@ -26,7 +26,7 @@ Usuários de demonstração (somente `NODE_ENV=development`), senha `Preceptoria
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | Suíte completa (71 testes; usa banco SQLite separado e o desfaz ao final) |
+| `npm test` | Suíte completa (usa banco SQLite separado e o desfaz ao final) |
 | `npm run typecheck` / `npm run lint` | Verificações estáticas |
 | `node ace backup:run` | Cópia de segurança do banco (ver abaixo) |
 | `node ace build` | Build de produção em `build/` |
@@ -129,7 +129,7 @@ Autenticação por `Authorization: Bearer <token>` (exceto o login).
 | Auth | `POST auth/login` · `POST auth/logout` · `GET auth/me` · `PUT auth/password` |
 | Importação (admin) | `GET/POST imports/students` · `GET imports/students/:id` · `GET students/:id/imported-profile` |
 | Usuários (admin) | `GET/POST users` · `GET/PATCH users/:id` · `PUT users/:id/classrooms` |
-| Turmas / enturmação | `GET classrooms` · `GET classrooms/:id` · `GET classrooms/:id/students` · `POST/PATCH` (admin) |
+| Turmas / enturmação | `GET classrooms` · `GET classrooms/:id` · `GET classrooms/:id/students` · `POST/PATCH` (admin) · equipe da turma (admin): `GET/PUT classrooms/:id/users` |
 | Estudantes / ficha | `GET students?q=&classroom_id=` · `GET students/:id` · `GET students/:id/photo` · admin: `POST/PATCH students`, `POST students/:id/photo`, `POST/PATCH students/:id/guardians` |
 | Frequência | `GET attendances/roster?classroom_id&date` · `PUT attendances/bulk` · `GET attendances?…` |
 | Checklist | `GET uniform-checks/roster` · `PUT uniform-checks/bulk` · `GET uniform-checks` |
@@ -140,6 +140,7 @@ Autenticação por `Authorization: Bearer <token>` (exceto o login).
 | Encaminhamentos | `GET/POST referrals` · `GET/PATCH referrals/:id` · `POST referrals/:id/cancel` |
 | Histórico individual | `GET students/:id/history?from&to&types=&include_cancelled=` |
 | Relatórios | `GET reports/students/:id` · `GET reports/classrooms/:id` — JSON, ou PDF com `?format=pdf` |
+| Mapa de endereços (admin/coordenação) | `GET reports/locations?classroom_id=` — estudantes por estado, cidade e bairro |
 | Ranking | `GET ranking?kind=annual&classroom_id=` acumula o ano letivo da turma · `GET ranking?kind=weekly\|biweekly&end=&classroom_id=` consulta janelas com comparação de progresso · `GET ranking/criteria` |
 | Auditoria | `GET audit-logs?entity=&entity_id=&classroom_id=` (admin/coordenação) |
 | Configurações (admin) | `GET settings` · `PUT settings/ranking` · `PUT settings/privacy` · `PATCH ra-codes/:code` |
@@ -186,6 +187,39 @@ Pode-se anexar um relatório em uma conversa no workspace institucional autoriza
 - “Não discriminado” e “sem chamada” ficam sem lançamento. Saída antecipada e atividade externa não viram falta; quando pertinente, registre em observação. Só lance frequência com o horário de início da chamada verificado. Totais históricos sem datas individuais ficam como referência no relatório; não distribua o total em datas inventadas.
 - Confira identidade, ano letivo, horários e divergências na fonte. Não transforme suspeitas ou códigos sugeridos em FOs formais. Registre como observação somente o fato verificado e necessário, sem detalhes pessoais ou de saúde dispensáveis.
 - Ao revisar PDFs que cobrem os mesmos dias, consulte o histórico e não repita FOs/observações. A API sinaliza possíveis FOs duplicados. Frequência e checklist atualizam os registros dos alunos informados para o mesmo dia; ao corrigir, preserve o horário da turma e os campos que não precisam mudar.
+
+### Turmas: nome único e equipe
+
+Duas turmas do mesmo ano letivo não podem ter nomes **equivalentes**: "9º ANO A", "9° A" e "9 a" são a
+mesma turma (`app/support/classroom_name.ts`, a mesma regra que a importação das fichas usa para
+reaproveitar a turma). Vale para criar e para editar (antes, renomear para um nome existente dava erro 500).
+
+`PUT classrooms/:id/users` com `{ "user_ids": [...] }` define a equipe da turma (substitui a lista atual) e
+é o mesmo vínculo de `PUT users/:id/classrooms`, visto pela turma. Cada pessoa afetada e a própria turma
+recebem um registro de auditoria. `GET classrooms` traz `users_count` só para a administração.
+
+## Mapa de endereços
+
+O painel mostra onde moram os estudantes (Brasil → estado → cidade → bairros). `GET reports/locations`
+atende **administração e coordenação**, limitado às turmas de cada usuário (`classroom_id` opcional),
+e devolve só **contagens**: estados, cidades, bairros e a posição aproximada de cada bairro. Não traz
+nome, matrícula, rua nem número; a ficha de endereço completa continua restrita à administração.
+
+- **Origem dos dados:** ao importar uma ficha, a API copia cidade, UF e bairro para `student_locations`
+  (a migration preenche as fichas já importadas). Ficha sem endereço não apaga o anterior.
+- **Cidades:** o painel casa o nome da ficha com o município do IBGE (sem acento, maiúscula). Aceita
+  "Itamaracá" para "Ilha de Itamaracá" só quando há **um único** município candidato; o que não casar
+  (nome errado, povoado, UF trocada) aparece na lista como "sem posição no mapa".
+- **Bairros:** o contorno vem do IBGE, mas a posição do bairro precisa de um serviço de mapas.
+  Com `GEOCODING_ENABLED=true`, a API consulta o Nominatim (OpenStreetMap) em segundo plano enviando
+  **somente** `bairro, cidade, UF, Brasil`, uma vez por bairro e no máximo 1 consulta por segundo,
+  e guarda o resultado em `geocoded_places`. Resultado de outro estado ou fora do Brasil é descartado;
+  bairro não encontrado é tentado de novo depois de 30 dias; 429 ou falha de rede interrompe a rodada
+  e a API só tenta de novo após 5 minutos. Configure `GEOCODING_CONTACT` (e-mail para identificação,
+  exigido pela política de uso do Nominatim) e, para outro serviço compatível, `GEOCODING_URL`.
+- **Desligado** (padrão), nada é enviado e o mapa mostra estados e cidades; os bairros ficam só na lista.
+- A política de privacidade (`/privacidade`) descreve essa consulta. Mantenha o texto alinhado se
+  trocar de serviço.
 
 ## Cartões NFC
 

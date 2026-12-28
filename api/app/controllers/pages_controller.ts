@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { APP_NAME, BRAND, ORG_NAME } from '#support/brand'
 
 const CONTACT_EMAIL = 'pr838908@gmail.com'
-const UPDATED_AT = '28/10/2026'
+const UPDATED_AT = '27/12/2026'
 
 const html = `<!doctype html>
 <html lang="pt-BR">
@@ -42,11 +42,14 @@ const html = `<!doctype html>
 <p><strong>Estudantes:</strong></p>
 <ul>
   <li>nome, matrícula, data de nascimento, turma e observações de acompanhamento;</li>
+  <li>cidade, UF e bairro de residência, copiados da ficha cadastral importada (rua e número não são usados);</li>
   <li>foto (opcional);</li>
   <li>registros escolares: frequência, horário de chegada, justificativas de falta, fardamento e calçado, aulas, registros de acompanhamento (FOs), notificações, encaminhamentos e observações.</li>
 </ul>
 <p><strong>Responsáveis:</strong> nome, grau de parentesco e telefone.</p>
 <p>O aplicativo <strong>não</strong> coleta localização, contatos do aparelho, microfone, câmera, identificadores de publicidade nem dados de uso para análise.</p>
+
+<p>O painel administrativo mostra, para a administração e a coordenação, um mapa com <strong>quantos estudantes moram em cada estado, cidade e bairro</strong>, sem nome nem endereço. Para posicionar os bairros no mapa, o servidor pode consultar um serviço de mapas aberto (OpenStreetMap/Nominatim) enviando apenas o texto “bairro, cidade, UF, Brasil”, sem qualquer informação que identifique o estudante. O resultado fica guardado no servidor.</p>
 
 <h2>3. Finalidade</h2>
 <p>Apoiar o acompanhamento pedagógico e a rotina escolar: registrar frequência, atrasos, fardamento, aulas e ocorrências; gerar relatórios (inclusive em PDF); e organizar notificações e encaminhamentos. Os dados não são usados para publicidade, perfilamento comercial nem venda.</p>
@@ -55,7 +58,7 @@ const html = `<!doctype html>
 <p>O tratamento ocorre para o cumprimento de atribuições legais e execução de políticas públicas educacionais (LGPD, arts. 7º, III e 23) e observa o melhor interesse da criança e do adolescente (art. 14).</p>
 
 <h2>5. Compartilhamento</h2>
-<p>Os dados não são vendidos nem compartilhados com terceiros para fins comerciais. Ficam hospedados em servidor próprio contratado para este serviço, que atua apenas como infraestrutura de hospedagem. O aplicativo não utiliza serviços de anúncios, análise de uso ou monitoramento de terceiros.</p>
+<p>Os dados não são vendidos nem compartilhados com terceiros para fins comerciais. Ficam hospedados em servidor próprio contratado para este serviço, que atua apenas como infraestrutura de hospedagem. O aplicativo não utiliza serviços de anúncios, análise de uso ou monitoramento de terceiros. A única consulta externa de dados é a do mapa do painel (seção 2), que recebe somente o nome de um bairro, cidade e UF, sem identificar estudantes.</p>
 <p>A conexão opcional com o ChatGPT exige autorização expressa do profissional. Quando é usada, o ChatGPT recebe os registros solicitados pelas ferramentas, dentro das permissões da conta. A senha é digitada na página da Preceptoria e não é enviada ao ChatGPT. Use a integração somente em ambiente autorizado pela instituição.</p>
 
 <h2>6. Segurança</h2>

@@ -63,6 +63,15 @@ export default await Env.create(new URL('../', import.meta.url), {
   WHATSAPP_ATTENDANCE_TEMPLATE_LANGUAGE: Env.schema.string.optional(),
 
   /*
+  |----------------------------------------------------------------------------
+  | Mapa do painel: posição aproximada dos bairros (só "bairro, cidade, UF")
+  |----------------------------------------------------------------------------
+  */
+  GEOCODING_ENABLED: Env.schema.boolean.optional(),
+  GEOCODING_URL: Env.schema.string.optional(),
+  GEOCODING_CONTACT: Env.schema.string.optional(),
+
+  /*
   |----------------------------------------------------------
   | Variables for configuring the limiter package
   |----------------------------------------------------------

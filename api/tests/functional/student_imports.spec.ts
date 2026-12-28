@@ -140,5 +140,25 @@ test.group('Importação de estudantes', (group) => {
     assert.equal(student.trackingNotes, 'Anotação manual que deve ser preservada.')
     assert.lengthOf(await Guardian.query().where('student_id', student.id), guardians.length)
     assert.lengthOf(await db.from('student_import_entries').where('student_id', student.id), 2)
+    // Reenvio atualiza a mesma linha de localização, sem duplicar.
+    assert.lengthOf(await db.from('student_locations').where('student_id', student.id), 1)
+  })
+
+  test('grava só cidade, UF e bairro da ficha para o mapa', async ({ client, assert, cleanup }) => {
+    const admin = await makeUser('admin')
+    const dir = await mkdtemp(join(tmpdir(), 'preceptoria-test-'))
+    cleanup(() => rm(dir, { recursive: true, force: true }))
+    const file = join(dir, 'FICHAS_9º ANO A.pdf')
+    await writeFile(file, await makeStudentPdf({ photo: false }))
+    const imported = await client.post(`${API}/imports/students`).loginAs(admin).file('file', file)
+    imported.assertStatus(201)
+    const [location] = await db
+      .from('student_locations')
+      .where('student_id', imported.body().rows[0].student_id)
+    assert.equal(location.uf, 'PE')
+    assert.equal(location.city, 'Itapissuma')
+    assert.equal(location.city_key, 'ITAPISSUMA')
+    assert.equal(location.neighborhood, 'Centro')
+    assert.notInclude(JSON.stringify(location), 'RUA DE TESTE')
   })
 })

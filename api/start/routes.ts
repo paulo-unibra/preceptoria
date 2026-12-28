@@ -32,6 +32,7 @@ const McpController = () => import('#controllers/mcp_controller')
 const McpOauthController = () => import('#controllers/mcp_oauth_controller')
 const WhatsAppWebhookController = () => import('#controllers/whatsapp_webhook_controller')
 const TriggersController = () => import('#controllers/triggers_controller')
+const LocationsController = () => import('#controllers/locations_controller')
 
 const adminOnly = middleware.role({ roles: ['admin'] })
 const staff = middleware.role({ roles: ['admin', 'coordenacao'] })
@@ -95,6 +96,8 @@ router
         router.get('classrooms/:id/students', [ClassroomsController, 'students'])
         router.post('classrooms', [ClassroomsController, 'store']).use(adminOnly)
         router.patch('classrooms/:id', [ClassroomsController, 'update']).use(adminOnly)
+        router.get('classrooms/:id/users', [ClassroomsController, 'users']).use(adminOnly)
+        router.put('classrooms/:id/users', [ClassroomsController, 'syncUsers']).use(adminOnly)
 
         router.get('students', [StudentsController, 'index'])
         router.get('students/:id', [StudentsController, 'show'])
@@ -166,6 +169,7 @@ router
         router.get('reports/students/:id', [ReportsController, 'student'])
         router.get('reports/classrooms/:id', [ReportsController, 'classroom'])
         router.get('reports/classrooms/:id/day', [ReportsController, 'day'])
+        router.get('reports/locations', [LocationsController, 'index']).use(staff)
 
         // RF-03 — ranking
         router.get('ranking', [RankingController, 'index'])

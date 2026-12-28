@@ -9,6 +9,7 @@ import Student from '#models/student'
 import Guardian from '#models/guardian'
 import AuditLog from '#models/audit_log'
 import { conflict } from '#support/errors'
+import { importedLocation } from '#support/student_location'
 import { importedWhatsAppPhone } from '#support/whatsapp_phone'
 import {
   classroomFromFilename,
@@ -227,6 +228,26 @@ export default class StudentImportService {
                 existingGuardians.push(created)
                 if (action !== 'created') action = 'updated'
               }
+            }
+            // Mapa do painel: guarda só cidade, UF e bairro. Ficha sem endereço não apaga o anterior.
+            const location = importedLocation(item.profile)
+            if (location) {
+              const values = {
+                uf: location.uf,
+                city: location.city,
+                city_key: location.cityKey,
+                neighborhood: location.neighborhood,
+                neighborhood_key: location.neighborhoodKey,
+                updated_at: DateTime.utc().toSQL(),
+              }
+              const saved = await trx
+                .from('student_locations')
+                .where('student_id', student.id)
+                .first()
+              if (saved)
+                await trx.from('student_locations').where('student_id', student.id).update(values)
+              else
+                await trx.table('student_locations').insert({ student_id: student.id, ...values })
             }
             const previous = await trx
               .from('student_import_entries')

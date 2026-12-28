@@ -28,6 +28,12 @@ export const rankingQueryValidator = vine.compile(
   })
 )
 
+export const locationsQueryValidator = vine.compile(
+  vine.object({
+    classroom_id: vine.number().positive().optional(),
+  })
+)
+
 export function parseTypes(value: string | undefined) {
   if (!value) return { types: undefined, invalid: [] as string[] }
   const requested = value

@@ -32,6 +32,10 @@ export const syncClassroomsValidator = vine.compile(
   vine.object({ classroom_ids: vine.array(vine.number().positive()).distinct() })
 )
 
+export const syncClassroomUsersValidator = vine.compile(
+  vine.object({ user_ids: vine.array(vine.number().positive()).distinct() })
+)
+
 const SHIFTS = ['morning', 'afternoon', 'evening', 'full_time'] as const
 
 export const createClassroomValidator = vine.compile(
